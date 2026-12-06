@@ -5,6 +5,7 @@ import type { Event, Photo } from "@/lib/types";
 import { deepClone, useDrop } from "@/components/admin/adminHelpers";
 import { LayoutPreview } from "@/components/admin/LayoutPreview";
 import { generateDescription, generateTateText, generateSEO, slugify, translateContent, rewriteTone, adjustLength, getProvider, type TranslationLang, type WritingTone, type LengthMode } from "@/lib/aiGenerate";
+import { countFilenameTitles } from "@/lib/photoTitle";
 
 /* ── Event Editor ────────────────────────────────────────────────── */
 
@@ -632,7 +633,14 @@ export function EventEditor({
               >
                 + Add Photos
               </button>
-              <span className="font-mono text-[9px] text-faint">{event.photos.length} photographs</span>
+              <span className="font-mono text-[9px] text-faint">
+                {event.photos.length} photographs
+                {countFilenameTitles(event) > 0 && (
+                  <span className="text-bloom/80" title="Still titled like camera files. Name them in the Photos tab (tick them, type who's in them, press Name) to put them on member pages.">
+                    {" "}&middot; {countFilenameTitles(event)} to name
+                  </span>
+                )}
+              </span>
             </div>
 
             {gridDrop.over && (

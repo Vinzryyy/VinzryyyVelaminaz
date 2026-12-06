@@ -8,6 +8,9 @@ import { ScrollReveal } from "@/components/ScrollReveal";
 import { PhotoGrid } from "@/components/PhotoGrid";
 import { ResponsiveImg } from "@/components/ResponsiveImg";
 import type { Event, Photo, EventLayout } from "@/lib/types";
+import { withReadableTitles } from "@/lib/photoTitle";
+import { describeVolume, parseVolumeLabel } from "@/lib/japan";
+import { BrushVertical } from "@/components/Tategaki";
 import { MagazineLayout, FilmstripLayout, MasonryLayout, SpotlightLayout, FullbleedLayout, TimelineLayout, PolaroidLayout, HoneycombLayout, DiagonalLayout, SplitScrollLayout, CarouselLayout, StackedLayout, MosaicLayout, InfiniteLayout, type LayoutProps } from "@/components/EventLayouts";
 import NotFound from "@/pages/NotFound";
 
@@ -15,9 +18,15 @@ const Lightbox = lazy(() =>
   import("@/components/Lightbox").then((m) => ({ default: m.Lightbox })),
 );
 
+/** `?photo=12` in a shared link opens that photo straight away. */
+function photoFromUrl(): number | null {
+  const n = Number(new URLSearchParams(window.location.search).get("photo"));
+  return Number.isInteger(n) && n >= 1 ? n - 1 : null;
+}
+
 export default function EventPage() {
   const { slug } = useParams<{ slug: string }>();
-  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(photoFromUrl);
   // The cover's shape, read once it loads: older photos were saved without a width and height.
   const [measuredCover, setMeasuredCover] = useState<{ src: string; portrait: boolean } | null>(null);
 
@@ -46,8 +55,13 @@ export default function EventPage() {
   });
 
   const coverSrc = event?.cover ?? event?.photos[0]?.src;
+  // File-name titles ("IMG_6331") swapped for readable ones, for alt text and captions
+  const shownEvent = useMemo(() => (event ? { ...event, photos: withReadableTitles(event) } : undefined), [event]);
 
-  if (!event) return <NotFound />;
+  if (!event || !shownEvent) return <NotFound />;
+
+  const volume = parseVolumeLabel(event.tateText);
+  const volumeCaption = volume ? describeVolume(volume) : "";
 
   // The banner is far wider than a portrait photo, so cropping one to fit leaves
   // a thin band through the middle and cuts the face off. On wider screens a
@@ -129,18 +143,40 @@ export default function EventPage() {
       )}
 
       {/* ── Header ─────────────────────────────────────────────── */}
-      <section className="px-4 pb-10 pt-8 sm:px-6 sm:pb-12 sm:pt-10 md:px-10">
+      <section data-edge={volume?.themeGloss ? volume.theme : ""} className="px-4 pb-10 pt-8 sm:px-6 sm:pb-12 sm:pt-10 md:px-10">
         <div className="mx-auto max-w-[1400px]">
           <div className="grid gap-10 lg:grid-cols-[1fr_320px] lg:items-start">
-            <div className="flex gap-6">
-              {/* Vertical tate text */}
-              <div className="hidden shrink-0 items-start md:flex">
-                <span className="tate font-jp text-xs tracking-[0.5em] text-gold/30" lang="ja" aria-hidden="true">
-                  {event.tateText}
-                </span>
-              </div>
+            <div className="flex gap-6 md:gap-8">
+              {/* Volume label, big and vertical: 第十六巻 beside the theme, 縁 */}
+              {volume && (
+                <div className="hidden shrink-0 flex-col items-center gap-3 md:flex">
+                  <div className="flex items-start gap-2">
+                    {volume.theme && (
+                      <BrushVertical text={volume.theme} className="text-6xl leading-none text-gold/85 lg:text-7xl" />
+                    )}
+                    {volume.volumeKanji && (
+                      <BrushVertical text={volume.volumeKanji} oneColumn className="pt-1 text-xl leading-none text-ink/50" />
+                    )}
+                  </div>
+                  {volumeCaption && (
+                    <p className="text-center font-mono text-[10px] uppercase leading-4 tracking-[0.18em] text-muted">
+                      {/* "Vol. 16" over "en — bond" */}
+                      {volumeCaption.split(" · ").map((line) => (
+                        <span key={line} className="block whitespace-nowrap">{line}</span>
+                      ))}
+                    </p>
+                  )}
+                </div>
+              )}
 
               <div className="space-y-4">
+                {/* Phones: the same label, small and across */}
+                {volume && (
+                  <p className="flex flex-wrap items-baseline gap-x-2 md:hidden">
+                    <span lang="ja" className="font-brush text-2xl text-gold/85">{event.tateText}</span>
+                    {volumeCaption && <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">{volumeCaption}</span>}
+                  </p>
+                )}
                 <ScrollReveal>
                   <p className="font-mono text-xs uppercase tracking-[0.2em] text-sakura/80">
                     {event.location} &middot; {event.date}
@@ -173,11 +209,11 @@ export default function EventPage() {
       </section>
 
       {/* ── Photo grid section header ──────────────────────────── */}
-      <section className="px-4 pb-6 sm:px-6 md:px-10">
+      <section data-edge="枠" className="px-4 pb-6 sm:px-6 md:px-10">
         <div className="mx-auto max-w-[1400px]">
           <ScrollReveal>
             <div className="flex items-center gap-4">
-              <span className="font-jp text-sm text-gold/40" lang="ja" aria-hidden="true">枠</span>
+              <span className="font-brush text-2xl text-gold/60" lang="ja" aria-hidden="true">枠</span>
               <h2 className="font-display text-xl font-bold text-ink">All frames</h2>
               <div className="h-px flex-1 bg-hairline" />
               <span className="font-mono text-xs text-muted">
@@ -191,7 +227,7 @@ export default function EventPage() {
       {/* ── Photo grid ─────────────────────────────────────────── */}
       <section className="px-4 pb-14 sm:px-6 sm:pb-20 md:px-10">
         <div className="mx-auto max-w-[1400px]">
-          <EventPhotos event={event} onOpen={setLightboxIdx} />
+          <EventPhotos event={shownEvent} onOpen={setLightboxIdx} />
         </div>
       </section>
 
@@ -255,7 +291,7 @@ export default function EventPage() {
       </section>
 
       {/* ── Lightbox (code-split) ─────────────────────────────── */}
-      {lightboxIdx !== null && (
+      {lightboxIdx !== null && lightboxIdx < shownEvent.photos.length && (
         <Suspense fallback={
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-sumi/98">
             <div className="h-8 w-8 animate-spin rounded-full border-2 border-bloom/30 border-t-bloom" />
@@ -263,7 +299,7 @@ export default function EventPage() {
         }>
           <Lightbox
             event={event}
-            photos={event.photos}
+            photos={shownEvent.photos}
             startIndex={lightboxIdx}
             onClose={() => setLightboxIdx(null)}
           />

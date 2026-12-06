@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -13,6 +13,9 @@ import { GroupFilter } from "@/components/GroupFilter";
 import { HighlightedText } from "@/components/HighlightedText";
 import { ResponsiveImg } from "@/components/ResponsiveImg";
 import { ScrollReveal } from "@/components/ScrollReveal";
+import { BrushVertical, SectionHeading } from "@/components/Tategaki";
+import { currentSeason, gloss, glossCaption, monthOf, reiwaYear, SEASONS } from "@/lib/japan";
+import { dayKey, frameOfTheDay, getAllFrames } from "@/lib/frames";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -131,6 +134,15 @@ export default function Home() {
   });
 
   const totalFrames = visibleEvents.reduce((n, e) => n + e.photos.length, 0);
+
+  // Today in the Japanese calendar, for the hero: 令和八年 師走 · 冬
+  const today = useMemo(() => new Date(), []);
+  const season = SEASONS[currentSeason()];
+  const japaneseDate = `${reiwaYear(today.getFullYear())} ${monthOf(today).kanji} · ${season.kanji}`;
+  const heroGloss = gloss(content.hero.verticalKanji);
+
+  // Today's frame (今日の一枚): one photo from the archive, the same for everyone today
+  const todaysFrame = useMemo(() => frameOfTheDay(getAllFrames(events), dayKey(today)), [events, today]);
 
   // Handle deferred scroll from Nav links on other pages
   useEffect(() => {
@@ -306,7 +318,7 @@ export default function Home() {
   return (
     <>
       {/* ── Hero ──────────────────────────────────────────────── */}
-      <section ref={heroRef} className="relative flex h-[100svh] min-h-[480px] flex-col overflow-hidden sm:min-h-[600px]">
+      <section ref={heroRef} data-edge="" className="relative flex h-[100svh] min-h-[480px] flex-col overflow-hidden sm:min-h-[600px]">
         {/* Hero background — smooth crossfade + GSAP Ken Burns + parallax */}
         <img
           key={`bg-cur-${current.hero}`}
@@ -344,11 +356,23 @@ export default function Home() {
           </p>
         </div>
 
-        {/* Vertical kanji — right side */}
-        <div className="pointer-events-none absolute right-4 top-1/2 z-10 -translate-y-1/2 sm:right-6 md:right-10">
-          <p className="hero-kanji tate font-jp text-sm tracking-[0.5em] text-ink/20 md:text-base" lang="ja" aria-hidden="true">
-            {content.hero.verticalKanji}
-          </p>
+        {/* Vertical title (縦書き) on the right, with today's date in the Japanese calendar */}
+        <div className="hero-kanji pointer-events-none absolute right-4 top-1/2 z-10 flex -translate-y-1/2 flex-col items-end gap-3 sm:right-6 md:right-10">
+          <div className="flex items-start gap-3 md:gap-4">
+            <p className="tate hidden font-jp text-[11px] tracking-[0.35em] text-ink/55 sm:block md:text-xs" lang="ja" aria-label={`${monthOf(today).reading}, ${season.english.toLowerCase()}`}>
+              {japaneseDate}
+            </p>
+            <BrushVertical
+              text={content.hero.verticalKanji}
+              className="text-[2.25rem] leading-none text-washi/85 drop-shadow-[0_2px_18px_rgba(0,0,0,0.6)] sm:text-5xl md:text-6xl"
+            />
+          </div>
+          {heroGloss && (
+            <p className="max-w-[9rem] text-right font-mono text-[10px] uppercase leading-4 tracking-[0.2em] text-ink/55">
+              {heroGloss.reading}
+              <span className="block normal-case tracking-[0.05em] text-ink/45">{heroGloss.meaning}</span>
+            </p>
+          )}
         </div>
 
         {/* Spacer */}
@@ -375,7 +399,7 @@ export default function Home() {
       </section>
 
       {/* ── Profile section ─────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-sumi">
+      <section data-edge="自己紹介" className="relative overflow-hidden bg-sumi">
         {/* Subtle noise texture overlay */}
         <div className="pointer-events-none absolute inset-0 opacity-[0.12] mix-blend-overlay" style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")" }} />
         {/* Ambient glows */}
@@ -432,13 +456,7 @@ export default function Home() {
           <div className="mx-auto max-w-[1400px]">
             {/* Section label */}
             <ScrollReveal>
-              <div className="mb-8 flex items-end gap-4 sm:mb-12 md:mb-16">
-                <p className="font-display text-3xl font-bold text-ink md:text-5xl">
-                  {content.profile.sectionLabel}
-                </p>
-                <div className="mb-2 h-px flex-1 bg-gradient-to-r from-hairline to-transparent" />
-                <span className="mb-1 font-jp text-sm text-gold/40" lang="ja" aria-hidden="true">侍</span>
-              </div>
+              <SectionHeading jp="自己紹介" title={content.profile.sectionLabel} className="mb-8 sm:mb-12 md:mb-16" />
             </ScrollReveal>
 
             {/* Two-column: bio left, stats/quote right */}
@@ -505,26 +523,91 @@ export default function Home() {
       {/* ── Featured row ──────────────────────────────────────── */}
       {featuredEvents.length > 0 && <FeaturedRail events={featuredEvents} />}
 
+      {/* ── Today's frame (今日の一枚) ──────────────────────────── */}
+      {todaysFrame && (
+        <section data-edge="今日の一枚" aria-labelledby="todays-frame-heading" className="relative px-4 pb-16 pt-4 sm:px-6 sm:pb-24 md:px-10">
+          <div className="mx-auto max-w-[1400px]">
+            <ScrollReveal>
+              <SectionHeading
+                jp="今日の一枚"
+                id="todays-frame-heading"
+                title="Today’s frame"
+                meta={
+                  <p className="mt-2 text-[13px] tracking-wide text-muted">
+                    One photo from the archive, the same for everyone today. Tomorrow brings another.
+                  </p>
+                }
+              />
+            </ScrollReveal>
+            <ScrollReveal>
+              <Link
+                to={`/events/${todaysFrame.event.slug}?photo=${todaysFrame.index + 1}`}
+                className="group mt-8 grid overflow-hidden rounded-2xl border border-hairline/70 bg-card/40 transition-colors duration-500 hover:border-bloom/30 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden md:aspect-auto md:h-[min(62svh,600px)]">
+                  {/* Blurred copy behind, so portrait and landscape photos both show whole */}
+                  <ResponsiveImg
+                    src={todaysFrame.photo.src}
+                    alt=""
+                    aria-hidden="true"
+                    loading="lazy"
+                    decoding="async"
+                    sizes="200px"
+                    className="absolute inset-0 h-full w-full scale-110 object-cover opacity-40 blur-2xl"
+                  />
+                  <ResponsiveImg
+                    src={todaysFrame.photo.src}
+                    alt={todaysFrame.photo.title}
+                    width={todaysFrame.photo.width}
+                    height={todaysFrame.photo.height}
+                    loading="lazy"
+                    decoding="async"
+                    sizes="(min-width: 768px) 60vw, 100vw"
+                    className="relative h-full w-full object-contain transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+                  />
+                </div>
+                <div className="flex flex-col justify-end gap-3 p-6 sm:p-8 md:p-10">
+                  <p className="font-mono text-xs tracking-[0.04em] text-sakura/80">
+                    {todaysFrame.event.location} &middot; {todaysFrame.event.date}
+                  </p>
+                  <h3 className="font-display text-2xl font-bold leading-tight text-ink md:text-3xl">{todaysFrame.photo.title}</h3>
+                  <p className="text-sm text-muted">{todaysFrame.event.title}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
+                    <span className="font-mono text-xs tracking-wider text-bloom transition-transform duration-300 group-hover:translate-x-1">
+                      Open in the event &rarr;
+                    </span>
+                  </div>
+                </div>
+              </Link>
+            </ScrollReveal>
+            <p className="mt-4 text-right">
+              <Link to="/frames" className="font-mono text-xs uppercase tracking-[0.2em] text-muted transition-colors hover:text-ink">
+                Every frame <span lang="ja" className="font-jp normal-case text-gold/60">一覧</span> &rarr;
+              </Link>
+            </p>
+          </div>
+        </section>
+      )}
+
       {/* ── Events section ────────────────────────────────────── */}
-      <section id="events" className="relative px-4 pb-16 pt-8 sm:px-6 sm:pb-24 md:px-10">
+      <section id="events" data-edge="全巻" className="relative px-4 pb-16 pt-8 sm:px-6 sm:pb-24 md:px-10">
         {/* Sakura ambient glow */}
         <div className="pointer-events-none absolute right-0 top-1/3 h-[25rem] w-[25rem] rounded-full bg-bloom/[0.03] blur-[200px]" />
         <div className="mx-auto max-w-[1400px]">
           <ScrollReveal>
-            <div className="mb-6">
-              <div className="flex items-baseline gap-3">
-                <span className="font-jp text-lg text-gold/50" lang="ja" aria-hidden="true">全巻</span>
-                <span className="font-display text-sm tracking-widest text-ink/40">──</span>
-                <h2 className="font-display text-2xl font-bold text-ink">Events</h2>
-              </div>
-              <p className="mt-2 font-jp text-[13px] tracking-wider text-muted" lang="ja" aria-live="polite">
-                <span className="text-gold/80">{toKanji(visibleEvents.length)}</span>
-                <span className="text-muted"> events · </span>
-                <span className="text-gold/80">{toKanji(totalFrames)}</span>
-                <span className="text-muted"> frames</span>
-              </p>
-              <div className="mt-3 h-px bg-gradient-to-r from-hairline to-transparent" />
-            </div>
+            <SectionHeading
+              jp="全巻"
+              title="Events"
+              className="mb-6"
+              meta={
+                <p className="mt-2 font-jp text-[13px] tracking-wider text-muted" lang="ja" aria-live="polite">
+                  <span className="text-gold/80">{toKanji(visibleEvents.length)}</span>
+                  <span className="text-muted"> events · </span>
+                  <span className="text-gold/80">{toKanji(totalFrames)}</span>
+                  <span className="text-muted"> frames</span>
+                </p>
+              }
+            />
           </ScrollReveal>
 
           <ScrollReveal>
@@ -576,20 +659,18 @@ export default function Home() {
       </section>
 
       {/* ── Contact section ───────────────────────────────────── */}
-      <section id="contact" className="relative overflow-x-clip border-t border-hairline px-4 py-16 sm:px-6 sm:py-24 md:px-10 md:py-32">
+      <section id="contact" data-edge="連絡" className="relative overflow-x-clip border-t border-hairline px-4 py-16 sm:px-6 sm:py-24 md:px-10 md:py-32">
         {/* Sakura ambient glow. It's wider than a phone screen, so the section clips it sideways. */}
         <div className="pointer-events-none absolute left-1/2 top-0 h-[20rem] w-[30rem] -translate-x-1/2 rounded-full bg-bloom/[0.05] blur-[160px]" />
         <div className="mx-auto max-w-[1400px]">
           <ScrollReveal>
             <div className="mx-auto max-w-xl text-center">
-              <div className="flex items-baseline justify-center gap-3">
-                <span className="font-jp text-lg text-gold/50" lang="ja" aria-hidden="true">連絡</span>
-                <span className="font-display text-sm tracking-widest text-ink/40" aria-hidden="true">──</span>
-                <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted">{content.contact.label}</span>
-              </div>
-              <h2 className="mt-4 font-display text-3xl font-bold text-ink sm:text-4xl">
-                {content.contact.heading}
-              </h2>
+              <SectionHeading
+                jp="連絡"
+                center
+                title={<span className="text-3xl sm:text-4xl">{content.contact.heading}</span>}
+                caption={`${glossCaption("連絡")?.split(" · ")[0] ?? "renraku"} · ${content.contact.label}`}
+              />
               <p className="mx-auto mt-4 max-w-md text-sm leading-7 text-muted sm:text-base">
                 {content.contact.description}
               </p>

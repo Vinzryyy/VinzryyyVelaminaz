@@ -1,26 +1,34 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import type { Photo, Event } from "@/lib/types";
 import { toKanji } from "@/lib/data";
 import { KatanaDivider } from "./KatanaDivider";
 import { ResponsiveImg } from "./ResponsiveImg";
 import { useZoomPan, MIN_ZOOM, MAX_ZOOM } from "@/lib/useZoomPan";
 import { trackPhotoView } from "@/lib/analytics";
+import { saveWallpaper } from "@/lib/wallpaper";
+import { Hanko } from "./Hanko";
 
 /**
  * Fullscreen photo viewer with info panel, EXIF data, filmstrip,
  * and keyboard/swipe navigation.
+ *
+ * Pages that mix photos from many events (the all-frames wall, member
+ * pages) pass `sources`: for each photo, its event and its place in that
+ * event. The panel then names the event and links to the photo there.
  */
 export function Lightbox({
   event,
   photos,
   startIndex,
   onClose,
+  sources,
 }: {
   event: Event;
   photos: Photo[];
   startIndex: number;
   onClose: () => void;
+  sources?: { event: Event; index: number }[];
 }) {
   const [idx, setIdx] = useState(startIndex);
   const [loaded, setLoaded] = useState(false);
@@ -35,11 +43,29 @@ export function Lightbox({
 
   const photo = photos[idx];
   const hasSrc = !!photo.src;
+  const photoEvent = sources?.[idx]?.event ?? event;
+  const indexInEvent = sources?.[idx]?.index ?? idx;
 
   // Track photo views
   useEffect(() => {
-    trackPhotoView(event.slug, idx);
-  }, [event.slug, idx]);
+    trackPhotoView(photoEvent.slug, indexInEvent);
+  }, [photoEvent.slug, indexInEvent]);
+
+  /* ── Wallpaper ──────────────────────────────────────────────── */
+
+  // Remembered per photo, so moving to the next photo shows the button fresh
+  const [wallpaperJob, setWallpaperJob] = useState<{ idx: number; state: "working" | "done" | "error" } | null>(null);
+  const wallpaper = wallpaperJob?.idx === idx ? wallpaperJob.state : "idle";
+  const makeWallpaper = useCallback(async () => {
+    const forIdx = idx;
+    setWallpaperJob({ idx: forIdx, state: "working" });
+    try {
+      await saveWallpaper(photo, photoEvent, indexInEvent);
+      setWallpaperJob({ idx: forIdx, state: "done" });
+    } catch {
+      setWallpaperJob({ idx: forIdx, state: "error" });
+    }
+  }, [idx, photo, photoEvent, indexInEvent]);
 
   const { zoom, offset, dragging, imgRef, isZoomed, didDrag, zoomTo, toggleZoom, reset, handlers } =
     useZoomPan(idx);
@@ -78,10 +104,15 @@ export function Lightbox({
 
   /* ── URL sync ───────────────────────────────────────────────── */
 
+  // Only for one event's own photos: on the mixed walls (sources given) a
+  // position changes with every filter, so it would make a broken link. There
+  // the panel links to the photo in its event instead.
+  const syncUrl = !sources;
   useEffect(() => {
+    if (!syncUrl) return;
     setSearchParams({ photo: String(idx + 1) }, { replace: true });
     return () => setSearchParams({}, { replace: true });
-  }, [idx, setSearchParams]);
+  }, [idx, setSearchParams, syncUrl]);
 
   /* ── Focus trap & return focus ───────────────────────────────── */
 
@@ -348,6 +379,13 @@ export function Lightbox({
             </div>
           )}
 
+          {/* The name seal, pressed in the corner like on a print */}
+          {hasSrc && loaded && !error && !isZoomed && (
+            <div className="pointer-events-none absolute bottom-16 right-4 z-10 opacity-80 md:bottom-8 md:right-10" aria-hidden="true">
+              <Hanko className="h-10 md:h-12" rough={false} />
+            </div>
+          )}
+
           {/* Gesture hint (first visit only) */}
           {showHint && loaded && (
             <div
@@ -397,7 +435,7 @@ export function Lightbox({
         >
           <div className="border-b border-hairline px-4 py-2.5 sm:px-5 sm:py-4">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-sakura/80">
-              Frame <span lang="ja">{toKanji(idx + 1)}</span> &middot; {event.location}
+              Frame <span lang="ja">{toKanji(idx + 1)}</span> &middot; {photoEvent.location}
             </p>
           </div>
 
@@ -405,7 +443,37 @@ export function Lightbox({
             <h2 className="font-display text-base font-bold text-ink/90 sm:text-lg">{photo.title}</h2>
             <KatanaDivider active className="my-2 w-16 sm:my-3" />
             {photo.story && <p className="text-sm leading-6 text-muted sm:leading-7">{photo.story}</p>}
+            {sources && (
+              <Link
+                to={`/events/${photoEvent.slug}?photo=${indexInEvent + 1}`}
+                className="mt-2 inline-flex items-center gap-1.5 font-mono text-xs text-bloom transition-colors hover:text-ink"
+              >
+                From {photoEvent.title} <span aria-hidden="true">&rarr;</span>
+              </Link>
+            )}
           </div>
+
+          {/* Phone wallpaper (壁紙) of this photo */}
+          {hasSrc && (
+            <div className="border-b border-hairline px-4 py-2.5 sm:px-5 sm:py-4">
+              <button
+                type="button"
+                onClick={makeWallpaper}
+                disabled={wallpaper === "working"}
+                className="group flex w-full items-center justify-between gap-3 rounded-lg border border-bloom/30 bg-bloom/[0.06] px-3.5 py-2.5 text-left transition-colors duration-200 hover:border-bloom/60 hover:bg-bloom/10 disabled:opacity-60"
+              >
+                <span>
+                  <span className="block font-mono text-xs text-ink">
+                    {wallpaper === "working" ? "Making wallpaper…" : wallpaper === "done" ? "Wallpaper saved" : "Phone wallpaper"}
+                  </span>
+                  <span className="block font-mono text-[10px] text-muted">
+                    {wallpaper === "error" ? "Couldn't make it. Try again?" : "1080 × 2340, with the seal"}
+                  </span>
+                </span>
+                <span lang="ja" className="font-brush text-xl text-gold/80 transition-colors group-hover:text-gold" aria-hidden="true">壁紙</span>
+              </button>
+            </div>
+          )}
 
           {exifItems.length > 0 && (
             <div className="px-4 py-2.5 sm:px-5 sm:py-4">

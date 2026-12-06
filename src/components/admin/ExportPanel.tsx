@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Event } from "@/lib/types";
-import { getAllEvents } from "@/lib/data";
+import { events as publishedEvents } from "@/content/events";
+import { hasUnpublishedPageContent } from "@/lib/pageContent";
 import { deepClone, eventsToCode, GH_TOKEN_KEY, publishToGitHub } from "@/components/admin/adminHelpers";
 import {
   AI_OPENAI_KEY,
@@ -53,7 +54,9 @@ export function ExportPanel({
   const [showDiff, setShowDiff] = useState(false);
 
   const diff = useMemo(() => {
-    const source = deepClone(getAllEvents());
+    // Compared with the published file. (getAllEvents() returns this browser's
+    // saved copy, so comparing with it always said "No changes".)
+    const source = deepClone(publishedEvents);
     const sourceMap = new Map(source.map((e) => [e.slug, e]));
     const currentMap = new Map(events.map((e) => [e.slug, e]));
 
@@ -94,8 +97,11 @@ export function ExportPanel({
     const currentOrder = events.filter((e) => sourceMap.has(e.slug)).map((e) => e.slug).join(",");
     const reordered = sourceOrder !== currentOrder && modified.length === 0 && added.length === 0 && removed.length === 0 ? false : sourceOrder !== currentOrder;
 
-    const hasChanges = added.length > 0 || removed.length > 0 || modified.length > 0 || reordered;
-    return { added, removed, modified, reordered, hasChanges };
+    // Page text (hero, profile, contact) drafted in the Page editor
+    const pageChanged = hasUnpublishedPageContent();
+
+    const hasChanges = added.length > 0 || removed.length > 0 || modified.length > 0 || reordered || pageChanged;
+    return { added, removed, modified, reordered, pageChanged, hasChanges };
   }, [events]);
 
   /* ── Preview URL ──────────────────────────────────────────────── */
@@ -195,7 +201,7 @@ export function ExportPanel({
       <div className="rounded-lg border border-crimson/30 bg-crimson/5 p-5 space-y-4">
         <h3 className="font-display text-sm font-bold text-ink">Publish to GitHub</h3>
         <p className="font-mono text-xs text-muted">
-          Commits your changes directly to the repo. Vercel will redeploy automatically so every device sees the update.
+          Commits your events and your page text (Page tab) directly to the repo. Vercel will redeploy automatically so every device sees the update.
         </p>
 
         <div className="space-y-3">
@@ -245,7 +251,7 @@ export function ExportPanel({
                   : "border-hairline text-muted hover:text-ink"
               }`}
             >
-              {diff.hasChanges ? `${diff.added.length + diff.modified.length + diff.removed.length} change(s)` : "No changes"}
+              {diff.hasChanges ? `${diff.added.length + diff.modified.length + diff.removed.length + (diff.pageChanged ? 1 : 0) + (diff.reordered ? 1 : 0)} change(s)` : "No changes"}
             </button>
           </div>
 
@@ -302,6 +308,9 @@ export function ExportPanel({
               )}
               {diff.reordered && (
                 <p className="font-mono text-xs text-sky-400">Event order changed</p>
+              )}
+              {diff.pageChanged && (
+                <p className="font-mono text-xs text-sky-400">Page text changed (Page tab)</p>
               )}
             </div>
           )}

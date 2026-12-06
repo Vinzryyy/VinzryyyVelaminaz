@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getAllEvents } from "@/lib/data";
+import { countFilenameTitles } from "@/lib/photoTitle";
 import { useDocumentHead } from "@/lib/useDocumentHead";
 import { getAnalytics, getEventViews, getPhotoHeatmap } from "@/lib/analytics";
 import type { Event } from "@/lib/types";
@@ -385,7 +386,9 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
       (n, e) => n + e.photos.filter((p) => !p.src).length,
       0,
     );
-    return { totalPhotos, groups, featured, noPhotos, noSrc };
+    // Photos still titled like camera files: they join no member page (/oshi)
+    const untitled = events.reduce((n, e) => n + countFilenameTitles(e), 0);
+    return { totalPhotos, groups, featured, noPhotos, noSrc, untitled };
   }, [events]);
 
   const analytics = useMemo(() => getAnalytics(), [tab]); // refresh when switching to dashboard
@@ -491,6 +494,20 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
               <StatCard label="Featured" value={stats.featured} />
               <StatCard label="Page Views" value={analytics.totalViews} />
             </div>
+
+            {stats.untitled > 0 && (
+              <div className="rounded-lg border border-bloom/25 bg-bloom/5 p-5">
+                <h3 className="mb-2 font-display text-sm font-bold text-bloom">
+                  {stats.untitled} of {stats.totalPhotos} photos still have a file name for a title
+                </h3>
+                <p className="font-mono text-xs leading-5 text-muted">
+                  Titles like IMG_6331 put a photo on nobody&rsquo;s member page (Oshi) and give it a made-up caption.
+                  In the Photos tab, tick the photos of one member (shift-click ticks a whole run), type the name and
+                  press Name: they become &ldquo;Feni (1)&rdquo;, &ldquo;Feni (2)&rdquo;&hellip; and join that member&rsquo;s page.
+                  Each event in the Events tab shows how many it has left.
+                </p>
+              </div>
+            )}
 
             {(stats.noPhotos > 0 || stats.noSrc > 0) && (
               <div className="rounded-lg border border-gold/30 bg-gold/5 p-5">
@@ -851,6 +868,11 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
                     </div>
                     <p className="font-mono text-[10px] text-muted">
                       {e.slug} &middot; {e.group || "no group"} &middot; {e.photos.length} photos
+                      {countFilenameTitles(e) > 0 && (
+                        <span className="text-bloom/80" title="Photos still titled like camera files. Name them in the Photos tab (tick them, type who's in them, press Name) to put them on member pages.">
+                          {" "}&middot; {countFilenameTitles(e)} to name
+                        </span>
+                      )}
                     </p>
                   </div>
 

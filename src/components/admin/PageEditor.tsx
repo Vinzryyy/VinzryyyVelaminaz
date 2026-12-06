@@ -1,11 +1,19 @@
 import { useState } from "react";
-import { getPageContent, savePageContent, resetPageContent, defaultContent, type PageContent } from "@/lib/pageContent";
+import {
+  getPageContent,
+  savePageContent,
+  resetPageContent,
+  defaultContent,
+  hasUnpublishedPageContent,
+  type PageContent,
+} from "@/lib/pageContent";
 import { HighlightedText } from "@/components/HighlightedText";
 
 /* ── Page Editor ─────────────────────────────────────────────────── */
 
 export function PageEditor({ onNotify }: { onNotify: (msg: string) => void }) {
   const [content, setContent] = useState<PageContent>(getPageContent);
+  const [unpublished, setUnpublished] = useState(hasUnpublishedPageContent);
 
   const set = (section: keyof PageContent, key: string, value: string) => {
     setContent((prev) => ({
@@ -16,13 +24,15 @@ export function PageEditor({ onNotify }: { onNotify: (msg: string) => void }) {
 
   const save = () => {
     savePageContent(content);
-    onNotify("Page content saved — refresh main site to see changes");
+    setUnpublished(hasUnpublishedPageContent());
+    onNotify("Draft saved in this browser. Publish it in the Export tab so visitors see it.");
   };
 
   const reset = () => {
     resetPageContent();
     setContent({ ...defaultContent });
-    onNotify("Page content reset to defaults");
+    setUnpublished(false);
+    onNotify("Draft thrown away. Back to the published text.");
   };
 
   const field = (
@@ -60,13 +70,24 @@ export function PageEditor({ onNotify }: { onNotify: (msg: string) => void }) {
           <h2 className="font-display text-xl font-bold text-ink">Edit Page Content</h2>
           <div className="flex gap-2">
             <button onClick={reset} className="rounded-lg border border-hairline px-4 py-2 font-mono text-xs text-muted transition-colors hover:border-crimson/40 hover:text-crimson">
-              Reset
+              Discard draft
             </button>
             <button onClick={save} className="rounded-lg bg-crimson px-6 py-2 font-mono text-xs font-semibold text-white transition-colors hover:bg-crimson/80">
-              Save
+              Save draft
             </button>
           </div>
         </div>
+
+        <p
+          className={`rounded-lg border px-4 py-3 font-mono text-[11px] leading-5 ${
+            unpublished ? "border-gold/40 bg-gold/10 text-gold" : "border-hairline bg-card/40 text-muted"
+          }`}
+          role="status"
+        >
+          {unpublished
+            ? "This browser has a draft visitors don't see yet. Open the Export tab and press Publish to GitHub: the page text goes out together with the events."
+            : "Visitors see the published text below. Save draft keeps your edits in this browser; Publish to GitHub (Export tab) sends them to everyone."}
+        </p>
 
         {/* Hero */}
         <div className="rounded-lg border border-hairline bg-card/40 p-5">

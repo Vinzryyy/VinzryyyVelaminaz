@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { uploadBatch } from "@/lib/ghUpload";
 import type { Event, Photo } from "@/lib/types";
 import { deepClone, emptyPhoto } from "@/components/admin/adminHelpers";
+import { getAllEvents } from "@/lib/data";
+import { getMembers, namePhotos, namesInPhotos } from "@/lib/members";
 import { batchDescribePhotos, autoTagPhotos, suggestCover, autoGroupSequences, arrangePhotos, getProvider } from "@/lib/aiGenerate";
 import { getWatermarkEnabled, getWatermarkText, WATERMARK_KEY, WATERMARK_TEXT_KEY } from "@/lib/imageUtils";
 
@@ -360,17 +362,44 @@ export function PhotoManager({
     commit((p) => p.map((ph, i) => (i === idx ? { ...ph, ...patch } : ph)));
   };
 
+  const lastToggled = useRef<number | null>(null);
   const toggleSelect = (idx: number, e: React.MouseEvent) => {
     e.stopPropagation();
+    const from = lastToggled.current;
+    lastToggled.current = idx;
     setSelected((prev) => {
       const next = new Set(prev);
-      if (next.has(idx)) next.delete(idx); else next.add(idx);
+      // Shift-click ticks the whole run from the last box clicked
+      if (e.shiftKey && from !== null && from !== idx) {
+        for (let i = Math.min(from, idx); i <= Math.max(from, idx); i++) next.add(i);
+      } else if (next.has(idx)) next.delete(idx);
+      else next.add(idx);
       return next;
     });
   };
 
   const selectAll = () => setSelected(new Set(photos.map((_, i) => i)));
-  const clearSelection = () => setSelected(new Set());
+  const clearSelection = () => {
+    setSelected(new Set());
+    lastToggled.current = null;
+  };
+
+  // Name: who's in the selected photos. They join that member's page (/oshi)
+  const [memberName, setMemberName] = useState("");
+  const inThisEvent = useMemo(() => namesInPhotos(photos, event.title), [photos, event.title]);
+  const nameSuggestions = useMemo(() => {
+    const all = getMembers(getAllEvents());
+    const ownGroup = all.filter((m) => event.group && m.groups.includes(event.group));
+    return [...new Set([...inThisEvent, ...ownGroup.map((m) => m.name), ...all.map((m) => m.name)])];
+  }, [inThisEvent, event.group]);
+
+  const nameSelected = (name = memberName) => {
+    if (!name.trim() || selected.size === 0) return;
+    const picked = selected;
+    commit((prev) => namePhotos(prev, picked, name));
+    setMemberName("");
+    clearSelection();
+  };
 
   const groupSelected = () => {
     if (!groupName.trim() || selected.size === 0) return;
@@ -593,6 +622,40 @@ export function PhotoManager({
           </span>
           <div className="h-5 w-px bg-hairline" />
 
+          {/* Who's in them: puts the photos on member pages and keeps the event layout */}
+          <input
+            type="text"
+            list="photo-member-names"
+            value={memberName}
+            onChange={(e) => setMemberName(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") nameSelected(); }}
+            placeholder="Who's in it?"
+            aria-label="Who's in the selected photos"
+            className="w-36 rounded border border-hairline bg-sumi px-2 py-1.5 font-mono text-xs text-ink outline-none focus:border-bloom/50"
+          />
+          <datalist id="photo-member-names">
+            {nameSuggestions.map((n) => <option key={n} value={n} />)}
+          </datalist>
+          <button
+            onClick={() => nameSelected()}
+            disabled={!memberName.trim()}
+            title={'Titles them "Name (1)", "Name (2)"… so they join that member\'s page. Two people: "Eli & Feni".'}
+            className="rounded bg-bloom px-3 py-1.5 font-mono text-xs font-semibold text-sumi transition-colors hover:bg-bloom/80 disabled:opacity-30"
+          >
+            Name
+          </button>
+          {inThisEvent.slice(0, 8).map((n) => (
+            <button
+              key={n}
+              onClick={() => nameSelected(n)}
+              title={`Name the selected photos "${n}"`}
+              className="rounded-full border border-bloom/30 px-2.5 py-1 font-mono text-[10px] text-bloom transition-colors hover:bg-bloom/10"
+            >
+              {n}
+            </button>
+          ))}
+          <div className="h-5 w-px bg-hairline" />
+
           <input
             type="text"
             value={groupName}
@@ -624,6 +687,7 @@ export function PhotoManager({
             Ungroup
           </button>
           <div className="flex-1" />
+          <span className="font-mono text-[10px] text-faint">Shift-click ticks a run</span>
           <button onClick={selectAll} className="font-mono text-[10px] text-muted hover:text-ink">Select all</button>
           <button onClick={clearSelection} className="font-mono text-[10px] text-muted hover:text-ink">Clear</button>
         </div>
@@ -646,6 +710,9 @@ export function PhotoManager({
             {/* Selection checkbox */}
             <button
               onClick={(e) => toggleSelect(idx, e)}
+              onMouseDown={(e) => { if (e.shiftKey) e.preventDefault(); /* no text selection on shift-click */ }}
+              aria-label={`Select photo ${idx + 1}`}
+              aria-pressed={selected.has(idx)}
               className={`absolute left-3 top-3 z-10 flex h-5 w-5 items-center justify-center rounded border backdrop-blur-sm transition-all ${
                 selected.has(idx)
                   ? "border-crimson bg-crimson text-white"

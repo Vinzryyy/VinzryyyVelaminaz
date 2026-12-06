@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
+import { Hanko } from "@/components/Hanko";
+
+/** Menu entries: an English word with its Japanese twin, like a bilingual shop sign. */
+const LINKS: { label: string; jp: string; to?: string; section?: string }[] = [
+  { label: "Events", jp: "全巻", section: "events" },
+  { label: "Oshi", jp: "推し", to: "/oshi" },
+  { label: "Frames", jp: "一覧", to: "/frames" },
+  { label: "Omikuji", jp: "おみくじ", to: "/omikuji" },
+  { label: "Contact", jp: "連絡", section: "contact" },
+];
 
 /**
  * Top navigation — editorial style matching the reference:
@@ -32,6 +42,30 @@ export function Nav() {
 
   const italicLink =
     "font-display italic text-sm text-ink/80 underline decoration-ink/30 underline-offset-4 transition-colors duration-200 hover:text-ink hover:decoration-ink/60";
+
+  const isActive = (to?: string) => !!to && (location.pathname === to || location.pathname.startsWith(`${to}/`));
+
+  /** One menu entry; `stacked` puts the Japanese under the English (desktop bar). */
+  const menuLink = (l: (typeof LINKS)[number], extra = "") => {
+    const inner = (
+      <>
+        <span className={`${italicLink} ${isActive(l.to) ? "text-ink decoration-bloom/70" : ""}`}>{l.label}</span>
+        <span lang="ja" className="font-jp text-[11px] not-italic text-gold/60 transition-colors duration-200 group-hover:text-gold">
+          {l.jp}
+        </span>
+      </>
+    );
+    const cls = `group inline-flex items-baseline gap-1.5 ${extra}`;
+    return l.to ? (
+      <Link key={l.label} to={l.to} className={cls} onClick={() => setMenuOpen(false)} aria-current={isActive(l.to) ? "page" : undefined}>
+        {inner}
+      </Link>
+    ) : (
+      <a key={l.label} href={`/#${l.section}`} onClick={scrollTo(l.section!)} className={cls}>
+        {inner}
+      </a>
+    );
+  };
 
   return (
     <header
@@ -81,9 +115,11 @@ export function Nav() {
         </button>
         <Link
           to="/"
-          className="hidden items-center gap-2 md:flex"
+          className="hidden items-center gap-2.5 md:flex"
           onClick={() => setMenuOpen(false)}
+          aria-label="VinzryyySaga, home"
         >
+          <Hanko className={`transition-[height] duration-300 ${scrolled ? "h-7" : "h-9"}`} rough={false} />
           <span
             className={`font-display font-bold tracking-wide text-ink/90 ${
               scrolled ? "text-base" : "text-lg"
@@ -96,22 +132,19 @@ export function Nav() {
         {/* Center: wordmark (mobile only) */}
         <Link
           to="/"
-          className="absolute left-1/2 -translate-x-1/2 md:hidden"
+          className="absolute left-1/2 flex -translate-x-1/2 items-center gap-2 md:hidden"
           onClick={() => setMenuOpen(false)}
+          aria-label="VinzryyySaga, home"
         >
+          <Hanko className="h-6" rough={false} />
           <span className="font-display text-lg font-bold tracking-wide text-ink/90">
             Vinzryyy<span className="text-bloom">Saga</span>
           </span>
         </Link>
 
         {/* Right: Links */}
-        <nav className="hidden items-center gap-8 md:flex">
-          <a href="/#events" onClick={scrollTo("events")} className={italicLink}>
-            Events
-          </a>
-          <a href="/#contact" onClick={scrollTo("contact")} className={italicLink}>
-            Contact me
-          </a>
+        <nav className="hidden items-center gap-6 md:flex lg:gap-8" aria-label="Main">
+          {LINKS.map((l) => menuLink(l))}
         </nav>
         {/* Mobile: single contact link */}
         <a
@@ -129,13 +162,8 @@ export function Nav() {
           menuOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0 border-t-transparent"
         }`}
       >
-        <nav className="flex flex-col gap-1 overflow-hidden px-6 py-4">
-          <a href="/#events" onClick={scrollTo("events")} className={`py-2 ${italicLink}`}>
-            Events
-          </a>
-          <a href="/#contact" onClick={scrollTo("contact")} className={`py-2 ${italicLink}`}>
-            Contact me
-          </a>
+        <nav className="flex flex-col gap-1 overflow-hidden px-6 py-4" aria-label="Main">
+          {LINKS.map((l) => menuLink(l, "py-2"))}
         </nav>
       </div>
     </header>

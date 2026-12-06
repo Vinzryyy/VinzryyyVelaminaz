@@ -15,11 +15,21 @@ try {
   localStorage.setItem(BUILD_KEY, __BUILD_ID__);
 } catch { /* ignore */ }
 
-/** Reads admin-edited events from localStorage, falls back to source file. */
+let parsed: { raw: string; events: Event[] } | undefined;
+
+/**
+ * Reads admin-edited events from localStorage, falls back to source file.
+ * The saved copy is parsed again only when it changes, so every call returns
+ * the same list, just as it does with the source file (the photo wall and
+ * member pages cache their work by the list's identity).
+ */
 function liveEvents(): Event[] {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) return JSON.parse(saved);
+    if (saved) {
+      if (parsed?.raw !== saved) parsed = { raw: saved, events: JSON.parse(saved) };
+      return parsed.events;
+    }
   } catch { /* ignore */ }
   return sourceEvents;
 }

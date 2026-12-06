@@ -1,7 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Routes, Route, useLocation } from "react-router";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { SakuraPetals } from "@/components/SakuraPetals";
+import { SeasonalEffects } from "@/components/SeasonalEffects";
+import { SealSplash } from "@/components/SealSplash";
+import { EdgeLabel } from "@/components/EdgeLabel";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { InstallPrompt } from "@/components/InstallPrompt";
@@ -11,6 +13,10 @@ const Home = lazy(() => import("@/pages/Home"));
 const EventPage = lazy(() => import("@/pages/EventPage"));
 const Admin = lazy(() => import("@/pages/Admin"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
+const FramesPage = lazy(() => import("@/pages/FramesPage"));
+const OshiIndexPage = lazy(() => import("@/pages/OshiIndexPage"));
+const OshiPage = lazy(() => import("@/pages/OshiPage"));
+const OmikujiPage = lazy(() => import("@/pages/OmikujiPage"));
 
 // SHA-256 hash of the admin path (without leading slash) so the URL isn't visible in source
 const ADMIN_PATH_HASH = "967d2fa83ac1a3eb2e824fe723b21ce38581d0db7f9fe80a657af2c2e70fc022";
@@ -79,8 +85,10 @@ export default function App() {
       >
         Skip to content
       </a>
-      <SakuraPetals />
+      <SealSplash />
+      <SeasonalEffects />
       <Nav />
+      <EdgeLabel />
       <main id="main-content">
         <ErrorBoundary>
           <Suspense fallback={<PageLoader />}>
@@ -88,6 +96,10 @@ export default function App() {
               <Routes location={displayLocation}>
                 <Route path="/" element={<Home />} />
                 <Route path="/events/:slug" element={<EventPage />} />
+                <Route path="/frames" element={<FramesPage />} />
+                <Route path="/oshi" element={<OshiIndexPage />} />
+                <Route path="/oshi/:slug" element={<OshiPage />} />
+                <Route path="/omikuji" element={<OmikujiPage />} />
                 {isAdminPath && <Route path={displayLocation.pathname} element={<Admin />} />}
                 <Route path="*" element={<NotFound />} />
               </Routes>

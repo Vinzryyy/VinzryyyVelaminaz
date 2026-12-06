@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { getAllEvents } from "@/lib/data";
 import { commitBatchToGitHub } from "@/lib/ghUpload";
+import { getPageContent, pageToCode, PAGE_FILE_PATH } from "@/lib/pageContent";
 import type { Event, Photo } from "@/lib/types";
 
 /* ── Helpers ─────────────────────────────────────────────────────── */
@@ -69,11 +70,17 @@ export function eventsToCode(events: Event[]): string {
   ].join("\n");
 }
 
+/**
+ * Commits the events and the page text (hero, profile, contact) in one go,
+ * so a text edit made in the Page editor reaches every visitor too.
+ */
 export async function publishToGitHub(events: Event[]): Promise<void> {
-  const code = eventsToCode(events);
   await commitBatchToGitHub(
-    [{ path: GH_FILE_PATH, content: code }],
-    "update events data from admin panel",
+    [
+      { path: GH_FILE_PATH, content: eventsToCode(events) },
+      { path: PAGE_FILE_PATH, content: pageToCode(getPageContent()) },
+    ],
+    "update events and page text from admin panel",
   );
 }
 

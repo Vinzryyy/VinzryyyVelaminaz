@@ -4,90 +4,360 @@
     <loc>https://vinzryyy-velaminaz.vercel.app/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/events/jkt48-sctv-awards-2026</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/events/jkt48-akb48-meet-and-greet-festival</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/events/akb48-arrivals-cgk</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/events/jkt48-kilau-raya-mnctv-35</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/events/jkt48-pop-ice-colour-fest</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/events/jkt48-ayo-senyumlah-mv-shoot</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://vinzryyy-velaminaz.vercel.app/events/JKT48DonOboriDay2</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://vinzryyy-velaminaz.vercel.app/events/quadlips-performance-day1</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://vinzryyy-velaminaz.vercel.app/events/quadlips-performance-day2</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://vinzryyy-velaminaz.vercel.app/events/quadlips-don-bon-day1</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://vinzryyy-velaminaz.vercel.app/events/quadlips-kkv</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://vinzryyy-velaminaz.vercel.app/events/klp48-performance-day1</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://vinzryyy-velaminaz.vercel.app/events/klp48-performance-day2</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://vinzryyy-velaminaz.vercel.app/events/klp48-teater-opening</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://vinzryyy-velaminaz.vercel.app/events/klp48-kkv</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://vinzryyy-velaminaz.vercel.app/events/jkt48-klia</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://vinzryyy-velaminaz.vercel.app/events/jkt48-don-bon-day1</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://vinzryyy-velaminaz.vercel.app/events/jkt48-don-bon-day-2</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://vinzryyy-velaminaz.vercel.app/events/Quadlips-don-bon-day2</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-06</lastmod>
   </url>
   <url>
     <loc>https://vinzryyy-velaminaz.vercel.app/events/jkt48-stage-day1</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <lastmod>2026-10-19</lastmod>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/frames</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/feni</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/fame</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/mashiro</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/cole</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/devi</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/fiony</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/yishyan</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/khalies</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/eli</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/anin</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/marsha</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/yurina</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/erin</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/hana</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/isabel</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/shuzhen</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/joo</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/lulu</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/michie</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/tiffany</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/cocoa</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/cynthia</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/diva</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/fritzy</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/indah</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/maia</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/muthe</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/nayla</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/oniel</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/sharleez</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/suzuha</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/alice</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/amanda</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/levi</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/lyn</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/oshi/oline</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://vinzryyy-velaminaz.vercel.app/omikuji</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.5</priority>
+    <lastmod>2026-12-06</lastmod>
   </url>
 </urlset>

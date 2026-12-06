@@ -7,6 +7,7 @@ import type { Event } from "@/lib/types";
 import { placeholder, toKanji } from "@/lib/data";
 import { ResponsiveImg } from "./ResponsiveImg";
 import { ScrollReveal } from "./ScrollReveal";
+import { SectionHeading } from "@/components/Tategaki";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
@@ -98,6 +99,7 @@ export function FeaturedRail({ events }: { events: Event[] }) {
     <section
       ref={sectionRef}
       aria-labelledby="featured-heading"
+      data-edge="厳選"
       className="relative overflow-x-clip py-16 sm:py-20 md:flex md:min-h-[100svh] md:flex-col md:justify-center"
     >
       {/* Ambient glow */}
@@ -105,16 +107,17 @@ export function FeaturedRail({ events }: { events: Event[] }) {
 
       <ScrollReveal className="relative mx-auto mb-8 w-full max-w-[1400px] px-4 sm:px-6 md:mb-10 md:px-10">
         <div className="flex items-end justify-between gap-6">
-          <div>
-            <div className="flex items-baseline gap-3">
-              <span className="font-jp text-lg text-gold/50" lang="ja" aria-hidden="true">厳選</span>
-              <span className="font-display text-sm tracking-widest text-ink/40" aria-hidden="true">──</span>
-              <h2 id="featured-heading" className="font-display text-2xl font-bold text-ink">Featured</h2>
-            </div>
-            <p className="mt-2 text-[13px] tracking-wider text-muted">
-              <span className="font-jp text-gold/80" lang="ja">{toKanji(events.length)}</span> handpicked events
-            </p>
-          </div>
+          <SectionHeading
+            jp="厳選"
+            id="featured-heading"
+            title="Featured"
+            className="min-w-0 flex-1"
+            meta={
+              <p className="mt-2 text-[13px] tracking-wider text-muted">
+                <span className="font-jp text-gold/80" lang="ja">{toKanji(events.length)}</span> handpicked events
+              </p>
+            }
+          />
           <button
             type="button"
             onClick={scrollToEvents}

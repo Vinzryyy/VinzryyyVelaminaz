@@ -1,15 +1,26 @@
 import { Link } from "react-router";
+import { Hanko } from "@/components/Hanko";
+import { currentSeason, monthOf, reiwaYear, SEASONS } from "@/lib/japan";
+
+const linkClass =
+  "font-mono text-xs uppercase tracking-[0.15em] text-muted transition-colors duration-200 hover:text-ink";
 
 export function Footer() {
   const scrollToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  const now = new Date();
+  const month = monthOf(now);
+  const season = SEASONS[currentSeason()];
 
   return (
     <footer className="border-t border-hairline px-4 py-8 sm:px-6 sm:py-12 md:px-10">
       <div className="mx-auto max-w-[1400px]">
         {/* Top row: brand + back to top */}
         <div className="mb-8 flex items-center justify-between">
-          <Link to="/" className="font-display text-lg font-bold text-ink/60 transition-colors duration-200 hover:text-ink/80">
-            Vinzryyy<span className="text-bloom/60">Saga</span>
+          <Link to="/" className="flex items-center gap-3 font-display text-lg font-bold text-ink/60 transition-colors duration-200 hover:text-ink/80">
+            <Hanko className="h-10 opacity-90" rough={false} />
+            <span>
+              Vinzryyy<span className="text-bloom/60">Saga</span>
+            </span>
           </Link>
           <button
             onClick={scrollToTop}
@@ -33,29 +44,23 @@ export function Footer() {
             &copy; {new Date().getFullYear()} VinzryyySaga &mdash; All rights reserved.
           </p>
 
-          <nav className="flex items-center gap-6">
-            <Link
-              to="/"
-              className="font-mono text-xs uppercase tracking-[0.15em] text-muted transition-colors duration-200 hover:text-ink"
-            >
-              Home
-            </Link>
-            <a
-              href="/#events"
-              className="font-mono text-xs uppercase tracking-[0.15em] text-muted transition-colors duration-200 hover:text-ink"
-            >
-              Events
-            </a>
-            <a
-              href="/#contact"
-              className="font-mono text-xs uppercase tracking-[0.15em] text-muted transition-colors duration-200 hover:text-ink"
-            >
-              Contact
-            </a>
+          <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3" aria-label="Footer">
+            <Link to="/" className={linkClass}>Home</Link>
+            <a href="/#events" className={linkClass}>Events</a>
+            <Link to="/oshi" className={linkClass}>Oshi</Link>
+            <Link to="/frames" className={linkClass}>Frames</Link>
+            <Link to="/omikuji" className={linkClass}>Omikuji</Link>
+            <a href="/#contact" className={linkClass}>Contact</a>
           </nav>
 
-          <p className="font-jp text-xs text-muted/60" lang="ja" aria-hidden="true">
-            侍 · 桜
+          {/* Today in the Japanese calendar: era year, month name, season */}
+          <p className="text-center font-jp text-xs text-muted/70 sm:text-right">
+            <span lang="ja" aria-hidden="true">
+              {reiwaYear(now.getFullYear())} {month.kanji} · {season.kanji}
+            </span>
+            <span className="mt-1 block font-mono text-[10px] tracking-[0.15em] text-muted/50">
+              {month.reading} · {season.reading} ({season.english.toLowerCase()})
+            </span>
           </p>
         </div>
       </div>

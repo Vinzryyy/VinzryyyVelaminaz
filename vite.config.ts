@@ -1,6 +1,6 @@
 import { defineConfig } from "vitest/config";
 import { fileURLToPath, URL } from "node:url";
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, statSync } from "node:fs";
 import { resolve, join } from "node:path";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
@@ -17,6 +17,52 @@ function swBuildIdPlugin() {
         const src = readFileSync(swPath, "utf-8");
         writeFileSync(swPath, src.replace("%%BUILD_ID%%", BUILD_ID));
       } catch { /* sw.js may not exist in dev */ }
+    },
+  };
+}
+
+/**
+ * The Japanese web fonts are requested from Google Fonts with `text=`, which
+ * returns only the glyphs listed: a few KB instead of megabytes. The list
+ * used to be typed by hand in index.html, so any new kanji fell back to
+ * whatever font the phone had. This fills it in from the source instead:
+ *
+ *   __JP_SERIF_TEXT__  every Japanese character anywhere in src/
+ *   __JP_BRUSH_TEXT__  the characters drawn in the brush font: everything in
+ *                      lib/japan.ts, lib/omikuji.ts and content/page.ts, plus
+ *                      each event's tateText ("第十六巻 · 縁")
+ */
+function jpFontSubsetsPlugin() {
+  const SRC = resolve(__dirname, "src");
+  const JAPANESE = /[\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uff01-\uff60]/gu;
+
+  const filesIn = (dir: string): string[] =>
+    readdirSync(dir).flatMap((name) => {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) return name === "test" ? [] : filesIn(path);
+      return /\.(tsx?|css)$/.test(name) ? [path] : [];
+    });
+
+  const charsOf = (texts: string[]) => {
+    const set = new Set<string>();
+    for (const text of texts) for (const ch of text.match(JAPANESE) ?? []) set.add(ch);
+    return encodeURIComponent([...set].sort().join(""));
+  };
+
+  return {
+    name: "jp-font-subsets",
+    transformIndexHtml(html: string) {
+      const read = (path: string) => readFileSync(path, "utf-8");
+      const serif = charsOf(filesIn(SRC).map(read));
+      const events = read(join(SRC, "content/events.ts"));
+      const tateTexts = [...events.matchAll(/"tateText":\s*"([^"]*)"/g)].map((m) => m[1]);
+      const brush = charsOf([
+        read(join(SRC, "lib/japan.ts")),
+        read(join(SRC, "lib/omikuji.ts")),
+        read(join(SRC, "content/page.ts")),
+        ...tateTexts,
+      ]);
+      return html.replace("__JP_SERIF_TEXT__", serif).replace("__JP_BRUSH_TEXT__", brush);
     },
   };
 }
@@ -73,7 +119,7 @@ export default defineConfig({
   define: {
     __BUILD_ID__: JSON.stringify(BUILD_ID),
   },
-  plugins: [react(), tailwindcss(), swBuildIdPlugin(), localUploadPlugin()],
+  plugins: [react(), tailwindcss(), jpFontSubsetsPlugin(), swBuildIdPlugin(), localUploadPlugin()],
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
