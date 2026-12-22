@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState, useRef } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
 import { getEvent, getNextEvent, getPrevEvent } from "@/lib/data";
 import { useDocumentHead } from "@/lib/useDocumentHead";
@@ -7,7 +7,7 @@ import { KatanaDivider } from "@/components/KatanaDivider";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { PhotoGrid } from "@/components/PhotoGrid";
 import { ResponsiveImg } from "@/components/ResponsiveImg";
-import type { Event, Photo, EventLayout } from "@/lib/types";
+import type { Event, Photo } from "@/lib/types";
 import { withReadableTitles } from "@/lib/photoTitle";
 import { describeVolume, parseVolumeLabel } from "@/lib/japan";
 import { BrushVertical } from "@/components/Tategaki";
@@ -32,7 +32,7 @@ export default function EventPage() {
 
   const event = slug ? getEvent(slug) : undefined;
 
-  const jsonLd = useRef(event ? {
+  const jsonLd = useMemo(() => event ? {
     "@context": "https://schema.org",
     "@type": "Event",
     name: event.title,
@@ -45,7 +45,7 @@ export default function EventPage() {
     organizer: { "@type": "Person", name: "Vinzryyy" },
     performer: event.group ? { "@type": "PerformingGroup", name: event.group } : undefined,
     numberOfItems: event.photos.length,
-  } : undefined).current;
+  } : undefined, [event]);
 
   useDocumentHead({
     title: event ? (event.seoTitle || `${event.title} — VinzryyySaga`) : "Not Found — VinzryyySaga",

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Routes, Route, useLocation } from "react-router";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { SeasonalEffects } from "@/components/SeasonalEffects";
@@ -42,7 +42,6 @@ export default function App() {
   const location = useLocation();
   const [isAdminPath, setIsAdminPath] = useState(false);
   const [displayLocation, setDisplayLocation] = useState(location);
-  const [transitionStage, setTransitionStage] = useState<"enter" | "exit">("enter");
   const pageRef = useRef<HTMLDivElement>(null);
 
   // Check if current path is the admin route (hash-verified)
@@ -53,11 +52,7 @@ export default function App() {
   // Page transition: exit old page, then enter new page
   useEffect(() => {
     if (location.pathname !== displayLocation.pathname) {
-      setTransitionStage("exit");
-      const timer = setTimeout(() => {
-        setDisplayLocation(location);
-        setTransitionStage("enter");
-      }, 250);
+      const timer = setTimeout(() => setDisplayLocation(location), 250);
       return () => clearTimeout(timer);
     }
   }, [location, displayLocation.pathname]);
@@ -75,7 +70,9 @@ export default function App() {
     trackPageView(displayLocation.pathname);
   }, [displayLocation.pathname]);
 
-  const transitionClass = transitionStage === "enter" ? "page-enter" : "page-exit";
+  // The old page fades out for as long as the address is ahead of what's shown
+  const leaving = location.pathname !== displayLocation.pathname;
+  const transitionClass = leaving ? "page-exit" : "page-enter";
 
   return (
     <div className="min-h-screen bg-sumi font-sans text-ink antialiased">

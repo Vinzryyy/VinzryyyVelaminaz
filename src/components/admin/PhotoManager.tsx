@@ -83,7 +83,10 @@ export function PhotoManager({
 
   // Commit helper — updates local state, then notifies parent after render
   const onChangeRef = useRef(onChange);
-  onChangeRef.current = onChange;
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+  const [flushTick, setFlushTick] = useState(0);
   const pendingPhotos = useRef<Photo[] | null>(null);
 
   const commit = useCallback((next: Photo[] | ((prev: Photo[]) => Photo[])) => {
@@ -96,7 +99,6 @@ export function PhotoManager({
   }, []);
 
   // Flush to parent after commit — runs once per commit cycle
-  const [flushTick, setFlushTick] = useState(0);
   useEffect(() => {
     if (pendingPhotos.current !== null) {
       onChangeRef.current(pendingPhotos.current);

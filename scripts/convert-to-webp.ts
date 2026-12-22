@@ -12,7 +12,7 @@
 
 import sharp from "sharp";
 import { readdir, stat, unlink } from "fs/promises";
-import { resolve, extname, basename, join } from "path";
+import { resolve, extname, join } from "path";
 
 const GALLERY_DIR = resolve(import.meta.dirname, "../public/gallery");
 const QUALITY = 85;

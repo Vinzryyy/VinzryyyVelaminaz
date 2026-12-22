@@ -128,13 +128,13 @@ function GridRows({
   onOpen: (index: number) => void;
 }) {
   const planned = planRows(items.length);
-  let offset = 0;
+  // Where each row starts in `items`: the total of the rows before it
+  const starts = planned.map((_, ri) => planned.slice(0, ri).reduce((n, row) => n + row.count, 0));
 
   return (
     <>
       {planned.map((row, ri) => {
-        const slice = items.slice(offset, offset + row.count);
-        offset += row.count;
+        const slice = items.slice(starts[ri], starts[ri] + row.count);
         return (
           <div key={ri} className={`grid gap-1 ${GRID_CLS[row.type]} gsap-photo-row`}>
             {slice.map(({ photo, globalIdx }) => (

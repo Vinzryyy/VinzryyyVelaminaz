@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import type { Event, Photo } from "@/lib/types";
 import { getPageContent, savePageContent, resetPageContent, defaultContent } from "@/lib/pageContent";
 import { getAnalytics, trackPageView } from "@/lib/analytics";

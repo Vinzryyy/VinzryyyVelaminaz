@@ -26,7 +26,10 @@ export function useZoomPan(resetKey: unknown) {
   const [offset, setOffset] = useState<Point>({ x: 0, y: 0 });
   const [dragging, setDragging] = useState(false);
 
-  const imgRef = useRef<HTMLImageElement>(null);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const attachImg = useCallback((el: HTMLImageElement | null) => {
+    imgRef.current = el;
+  }, []);
   const dragRef = useRef<{ startX: number; startY: number; originX: number; originY: number } | null>(null);
   const pinchRef = useRef<{ dist: number; zoom: number } | null>(null);
   const movedRef = useRef(false);
@@ -193,7 +196,8 @@ export function useZoomPan(resetKey: unknown) {
     zoom,
     offset,
     dragging,
-    imgRef,
+    /** Ref callback for the zoomable image. */
+    attachImg,
     isZoomed: zoom > MIN_ZOOM,
     /** True when the last pointer sequence was a drag rather than a tap. */
     didDrag: () => movedRef.current,

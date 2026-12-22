@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getAllEvents } from "@/lib/data";
 import { countFilenameTitles } from "@/lib/photoTitle";
 import { useDocumentHead } from "@/lib/useDocumentHead";
-import { getAnalytics, getEventViews, getPhotoHeatmap } from "@/lib/analytics";
+import { getAnalytics, getEventViews, getPhotoHeatmap, type AnalyticsSummary } from "@/lib/analytics";
 import type { Event } from "@/lib/types";
 
 import {
@@ -156,26 +156,30 @@ export default function Admin() {
   return <AdminPanel onLogout={() => { sessionStorage.removeItem(AUTH_KEY); setAuthed(false); }} />;
 }
 
+const NO_ANALYTICS: AnalyticsSummary = { totalViews: 0, todayViews: 0, topPages: [], dailyViews: [] };
+
 function AdminPanel({ onLogout }: { onLogout: () => void }) {
   const [events, setEvents] = useState<Event[]>(loadEvents);
   const [tab, setTab] = useState<Tab>("dashboard");
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const notify = useCallback((msg: string) => setToast(msg), []);
 
   const [publishState, setPublishState] = useState<"idle" | "publishing" | "done" | "error">("idle");
 
   /* ── Undo system ──────────────────────────────────────────────── */
-  const undoStack = useRef<{ events: Event[]; label: string }[]>([]);
+  const [undoStack, setUndoStack] = useState<{ events: Event[]; label: string }[]>([]);
   const pushUndo = useCallback((label: string) => {
-    undoStack.current = [{ events: deepClone(events), label }, ...undoStack.current.slice(0, 19)];
+    setUndoStack((prev) => [{ events: deepClone(events), label }, ...prev.slice(0, 19)]);
   }, [events]);
   const undo = useCallback(() => {
-    const snapshot = undoStack.current.shift();
+    const [snapshot, ...rest] = undoStack;
     if (!snapshot) return;
+    setUndoStack(rest);
     setEvents(snapshot.events);
     notify(`Undone: ${snapshot.label}`);
-  }, []);
-  const canUndo = undoStack.current.length > 0;
+  }, [undoStack, notify]);
+  const canUndo = undoStack.length > 0;
 
   /* ── Search & filter ──────────────────────────────────────────── */
   const [searchQuery, setSearchQuery] = useState("");
@@ -223,7 +227,7 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
     setSelectedSlug((prev) => (prev && bulkSelected.has(prev) ? null : prev));
     setBulkSelected(new Set());
     notify(`Deleted ${bulkSelected.size} event(s)`);
-  }, [bulkSelected, pushUndo]);
+  }, [bulkSelected, pushUndo, notify]);
 
   const bulkToggleFeatured = useCallback((featured: boolean) => {
     if (bulkSelected.size === 0) return;
@@ -231,7 +235,7 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
     setEvents((prev) => prev.map((e) => bulkSelected.has(e.slug) ? { ...e, featured } : e));
     setBulkSelected(new Set());
     notify(`${featured ? "Featured" : "Unfeatured"} ${bulkSelected.size} event(s)`);
-  }, [bulkSelected, pushUndo]);
+  }, [bulkSelected, pushUndo, notify]);
 
   const bulkSetGroup = useCallback((group: string) => {
     if (bulkSelected.size === 0) return;
@@ -239,7 +243,7 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
     setEvents((prev) => prev.map((e) => bulkSelected.has(e.slug) ? { ...e, group } : e));
     setBulkSelected(new Set());
     notify(`Set group "${group}" on ${bulkSelected.size} event(s)`);
-  }, [bulkSelected, pushUndo]);
+  }, [bulkSelected, pushUndo, notify]);
 
   const [bulkGroupInput, setBulkGroupInput] = useState("");
 
@@ -295,7 +299,7 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
     }
 
     return () => clearTimeout(t);
-  }, [events]);
+  }, [events, notify]);
 
   // Called by upload handlers to trigger auto-publish after state updates
   const scheduleAutoPublish = useCallback(() => { pendingAutoPublish.current = true; }, []);
@@ -309,7 +313,7 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
     publishToGitHub(events)
       .then(() => { setPublishState("done"); notify("Published — site will redeploy"); })
       .catch((err) => { setPublishState("error"); notify(`Publish failed: ${err instanceof Error ? err.message : "unknown error"}`); });
-  }, [events]);
+  }, [events, notify]);
 
   // Toast auto-dismiss
   useEffect(() => {
@@ -322,8 +326,6 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
     () => events.find((e) => e.slug === selectedSlug) ?? null,
     [events, selectedSlug],
   );
-
-  const notify = (msg: string) => setToast(msg);
 
   const updateEvent = useCallback(
     (slug: string, patch: Partial<Event>) => {
@@ -339,7 +341,7 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
     setEvents((prev) => prev.filter((e) => e.slug !== slug));
     setSelectedSlug((prev) => (prev === slug ? null : prev));
     notify("Event deleted");
-  }, [pushUndo]);
+  }, [pushUndo, notify]);
 
   const addEvent = useCallback(() => {
     const ev = emptyEvent();
@@ -349,7 +351,7 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
     setSelectedSlug(ev.slug);
     setTab("editor");
     notify("Event created");
-  }, []);
+  }, [notify]);
 
   const copyEvent = useCallback((source: Event) => {
     const copy = deepClone(source);
@@ -366,14 +368,14 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
     setSelectedSlug(copy.slug);
     setTab("editor");
     notify("Event copied — update title, slug & add photos");
-  }, []);
+  }, [notify]);
 
   const resetToSource = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY);
     setEvents(deepClone(getAllEvents()));
     setSelectedSlug(null);
     notify("Reset to source data");
-  }, []);
+  }, [notify]);
 
   /* ── Stats ─────────────────────────────────────────────────────── */
 
@@ -391,10 +393,14 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
     return { totalPhotos, groups, featured, noPhotos, noSrc, untitled };
   }, [events]);
 
-  const analytics = useMemo(() => getAnalytics(), [tab]); // refresh when switching to dashboard
-  const eventViews = useMemo(() => getEventViews(), [tab]);
+  // Only the dashboard shows these, so they are read afresh each time it opens
+  const analytics = useMemo(() => (tab === "dashboard" ? getAnalytics() : NO_ANALYTICS), [tab]);
+  const eventViews = useMemo(() => (tab === "dashboard" ? getEventViews() : []), [tab]);
   const [heatmapSlug, setHeatmapSlug] = useState<string | null>(null);
-  const photoHeatmap = useMemo(() => heatmapSlug ? getPhotoHeatmap(heatmapSlug) : [], [heatmapSlug, tab]);
+  const photoHeatmap = useMemo(
+    () => (tab === "dashboard" && heatmapSlug ? getPhotoHeatmap(heatmapSlug) : []),
+    [heatmapSlug, tab],
+  );
 
   /* ── Render ────────────────────────────────────────────────────── */
 
@@ -434,7 +440,7 @@ function AdminPanel({ onLogout }: { onLogout: () => void }) {
               <button
                 onClick={undo}
                 className="rounded-lg border border-gold/30 bg-gold/10 px-4 py-2 font-mono text-xs font-semibold text-gold transition-colors hover:bg-gold/20"
-                title={`Undo: ${undoStack.current[0]?.label}`}
+                title={`Undo: ${undoStack[0]?.label}`}
               >
                 Undo
               </button>

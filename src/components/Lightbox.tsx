@@ -67,7 +67,7 @@ export function Lightbox({
     }
   }, [idx, photo, photoEvent, indexInEvent]);
 
-  const { zoom, offset, dragging, imgRef, isZoomed, didDrag, zoomTo, toggleZoom, reset, handlers } =
+  const { zoom, offset, dragging, attachImg, isZoomed, didDrag, zoomTo, toggleZoom, reset, handlers } =
     useZoomPan(idx);
 
   const dismissHint = useCallback(() => {
@@ -321,8 +321,7 @@ export function Lightbox({
           {hasSrc ? (
             <img
               ref={(el) => {
-                // Forward ref to imgRef
-                if (imgRef) (imgRef as React.MutableRefObject<HTMLImageElement | null>).current = el;
+                attachImg(el);
                 // Handle cached images — if already complete, mark as loaded
                 if (el?.complete && el.naturalWidth > 0 && !loaded) {
                   setLoaded(true);

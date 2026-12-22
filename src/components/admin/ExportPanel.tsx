@@ -6,7 +6,6 @@ import { deepClone, eventsToCode, GH_TOKEN_KEY, publishToGitHub } from "@/compon
 import {
   AI_OPENAI_KEY,
   AI_DEEPSEEK_KEY,
-  AI_PROVIDER_KEY,
   type AIProvider,
   getProvider,
   setProvider,
