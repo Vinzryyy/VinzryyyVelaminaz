@@ -183,10 +183,20 @@ html, body, #root {
 
 /* ── Hero giant name ──────────────────────────────────────────── */
 
+/* Solid, not outlined: Fraunces is a variable font whose strokes overlap,
+   so an outline draws stray lines inside the letters. */
 .hero-name {
-  -webkit-text-stroke: 2px rgba(212, 148, 90, 0.7);
-  color: transparent;
-  text-shadow: 0 4px 80px rgba(196, 112, 58, 0.25);
+  color: var(--color-washi);
+  text-shadow: 0 2px 40px rgba(20, 18, 16, 0.55);
+}
+
+.hero-photo {
+  object-position: var(--wide);
+}
+@media (max-aspect-ratio: 3/4) {
+  .hero-photo {
+    object-position: var(--tall);
+  }
 }
 
 .hero-name-solid {

@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { Link, useLocation } from "react-router";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { getAllEvents, ALL_GROUPS, toKanji } from "@/lib/data";
+import { heroPhotos, type HeroSet } from "@/content/heroPhotos";
 import { largestCopy } from "@/lib/imageVariants";
 import { getPageContent } from "@/lib/pageContent";
 import { useDocumentHead } from "@/lib/useDocumentHead";
@@ -19,40 +20,36 @@ import { dayKey, frameOfTheDay, getAllFrames } from "@/lib/frames";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
-function pickRandom<T>(arr: T[], count: number): T[] {
-  const shuffled = [...arr].sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, count);
+/** Phones held upright get the tall photo, every other screen the wide one. */
+const TALL_SCREEN = "(max-aspect-ratio: 3/4)";
+
+/** One hero photo, in the version that suits the screen. */
+function HeroPicture({ set, className }: { set: HeroSet; className: string }) {
+  return (
+    <picture>
+      <source media={TALL_SCREEN} srcSet={largestCopy(set.tall)} />
+      <img
+        src={largestCopy(set.wide)}
+        alt=""
+        aria-hidden="true"
+        decoding="async"
+        fetchPriority="high"
+        style={{ "--wide": set.wideFocus ?? "50% 50%", "--tall": set.tallFocus ?? "50% 50%" } as CSSProperties}
+        className={`hero-photo object-cover ${className}`}
+      />
+    </picture>
+  );
 }
-
-type HeroSet = { hero: string; left: string; right: string };
-
-/**
- * The first hero is picked once per page load. React can render Home more
- * than once before showing it, and a fresh random pick each time starts
- * downloading another full-size photo that's never shown.
- */
-let firstHeroSet: HeroSet | undefined;
 
 /**
  * Crossfade hook: keeps current + next image layered.
  * Fades next in over `duration` ms, then promotes it to current.
+ * Starts on the first curated set and moves through the list in order.
  * Every rotation downloads a full-size photo, so it only rotates while the
  * hero is on screen, and only fades once the new photo has arrived.
  */
-function useCrossfade(
-  eventPhotos: string[][],
-  interval: number,
-  duration: number,
-  heroRef: RefObject<HTMLElement | null>,
-) {
-  // Pick 3 photos from the SAME event, cycling through events
-  const pick = useCallback((): HeroSet => {
-    const event = eventPhotos[Math.floor(Math.random() * eventPhotos.length)];
-    const p = pickRandom(event, 3);
-    return { hero: p[0], left: p[1] ?? p[0], right: p[2] ?? p[0] };
-  }, [eventPhotos]);
-
-  const [current, setCurrent] = useState<HeroSet>(() => (firstHeroSet ??= pick()));
+function useCrossfade(interval: number, duration: number, heroRef: RefObject<HTMLElement | null>) {
+  const [current, setCurrent] = useState<HeroSet>(heroPhotos[0]);
   const [next, setNext] = useState<HeroSet | null>(null);
   const [fading, setFading] = useState(false);
   const timeoutRef = useRef<number | undefined>(undefined);
@@ -60,6 +57,7 @@ function useCrossfade(
   useEffect(() => {
     let heroVisible = true;
     let cancelled = false;
+    let position = 0;
     const observer = new IntersectionObserver(([entry]) => {
       heroVisible = entry.isIntersecting;
     });
@@ -67,9 +65,10 @@ function useCrossfade(
 
     const id = setInterval(() => {
       if (!heroVisible || document.hidden) return;
-      const incoming = pick();
+      position = (position + 1) % heroPhotos.length;
+      const incoming = heroPhotos[position];
       const img = new Image();
-      img.src = largestCopy(incoming.hero);
+      img.src = largestCopy(window.matchMedia(TALL_SCREEN).matches ? incoming.tall : incoming.wide);
       img.decode().catch(() => {}).then(() => {
         if (cancelled) return;
         setNext(incoming);
@@ -90,7 +89,7 @@ function useCrossfade(
       clearInterval(id);
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
     };
-  }, [pick, interval, duration, heroRef]);
+  }, [interval, duration, heroRef]);
 
   return { current, next, fading };
 }
@@ -99,15 +98,8 @@ export default function Home() {
   const location = useLocation();
   const events = getAllEvents();
 
-  const eventPhotos = useMemo(
-    () => events
-      .map((e) => e.photos.map((p) => p.src).filter((s): s is string => !!s))
-      .filter((photos) => photos.length >= 3),
-    [events]
-  );
-
   const heroRef = useRef<HTMLElement>(null);
-  const { current, next, fading } = useCrossfade(eventPhotos, 25_000, 2000, heroRef);
+  const { current, next, fading } = useCrossfade(25_000, 2000, heroRef);
   const content = useMemo(() => getPageContent(), []);
 
   const [activeGroup, setActiveGroup] = useState<string>(ALL_GROUPS);
@@ -320,38 +312,27 @@ export default function Home() {
       {/* ── Hero ──────────────────────────────────────────────── */}
       <section ref={heroRef} data-edge="" className="relative flex h-[100svh] min-h-[480px] flex-col overflow-hidden sm:min-h-[600px]">
         {/* Hero background — smooth crossfade + GSAP Ken Burns + parallax */}
-        <img
-          key={`bg-cur-${current.hero}`}
-          src={largestCopy(current.hero)}
-          alt=""
-          aria-hidden="true"
-          width={1920}
-          height={1080}
-          decoding="async"
-          fetchPriority="high"
-          className="hero-bg pointer-events-none absolute inset-0 h-[120%] w-full object-cover"
+        <HeroPicture
+          key={`bg-cur-${current.wide}`}
+          set={current}
+          className="hero-bg pointer-events-none absolute inset-0 h-[120%] w-full"
         />
         {next && (
-          <img
-            key={`bg-nxt-${next.hero}`}
-            src={largestCopy(next.hero)}
-            alt=""
-            aria-hidden="true"
-            width={1920}
-            height={1080}
-            decoding="async"
-            className={`hero-bg pointer-events-none absolute inset-0 h-[120%] w-full object-cover transition-opacity duration-[2000ms] ease-in-out ${fading ? "opacity-100" : "opacity-0"}`}
+          <HeroPicture
+            key={`bg-nxt-${next.wide}`}
+            set={next}
+            className={`hero-bg pointer-events-none absolute inset-0 h-[120%] w-full transition-opacity duration-[2000ms] ease-in-out ${fading ? "opacity-100" : "opacity-0"}`}
           />
         )}
 
         {/* Layered overlays — vignette + gradient with warm tint */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141210]/90 via-black/30 to-black/20" />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_40%,rgba(20,18,16,0.5)_100%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141210]/85 via-black/10 to-black/30" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_50%,rgba(20,18,16,0.35)_100%)]" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#d4945a]/[0.04] via-transparent to-transparent" />
 
         {/* Bio text — top-left, below nav */}
         <div className="relative z-10 mt-20 px-4 sm:mt-28 sm:px-6 md:mt-32 md:px-10">
-          <p className="hero-tagline max-w-[240px] font-display text-xs italic leading-5 text-ink/70 sm:max-w-[280px] sm:text-sm sm:leading-6 md:max-w-sm md:text-base md:leading-7">
+          <p className="hero-tagline max-w-[240px] font-display text-xs italic leading-5 text-ink/95 [text-shadow:0_1px_12px_rgba(0,0,0,0.7)] sm:max-w-[280px] sm:text-sm sm:leading-6 md:max-w-sm md:text-base md:leading-7">
             {content.hero.tagline}
           </p>
         </div>
@@ -359,7 +340,7 @@ export default function Home() {
         {/* Vertical title (縦書き) on the right, with today's date in the Japanese calendar */}
         <div className="hero-kanji pointer-events-none absolute right-4 top-1/2 z-10 flex -translate-y-1/2 flex-col items-end gap-3 sm:right-6 md:right-10">
           <div className="flex items-start gap-3 md:gap-4">
-            <p className="tate hidden font-jp text-[11px] tracking-[0.35em] text-ink/55 sm:block md:text-xs" lang="ja" aria-label={`${monthOf(today).reading}, ${season.english.toLowerCase()}`}>
+            <p className="tate hidden font-jp text-[11px] tracking-[0.35em] text-ink/85 [text-shadow:0_1px_10px_rgba(0,0,0,0.9)] sm:block md:text-xs" lang="ja" aria-label={`${monthOf(today).reading}, ${season.english.toLowerCase()}`}>
               {japaneseDate}
             </p>
             <BrushVertical
@@ -368,9 +349,9 @@ export default function Home() {
             />
           </div>
           {heroGloss && (
-            <p className="max-w-[9rem] text-right font-mono text-[10px] uppercase leading-4 tracking-[0.2em] text-ink/55">
+            <p className="max-w-[9rem] text-right font-mono text-[10px] uppercase leading-4 tracking-[0.2em] text-ink/90 [text-shadow:0_1px_8px_rgba(0,0,0,0.95)]">
               {heroGloss.reading}
-              <span className="block normal-case tracking-[0.05em] text-ink/45">{heroGloss.meaning}</span>
+              <span className="block normal-case tracking-[0.05em] text-ink/85">{heroGloss.meaning}</span>
             </p>
           )}
         </div>
@@ -380,7 +361,7 @@ export default function Home() {
 
         {/* Bottom layer: giant name + floating thumbnails */}
         <div className="relative z-10 px-4 pb-14 sm:px-6 sm:pb-16 md:px-10 md:pb-14">
-          {/* Giant name text — outlined */}
+          {/* Giant name text */}
           <h1 className="hero-name select-none text-center font-display font-bold uppercase leading-[0.85]">
             <span className="hero-name-line block text-[15vw] sm:text-[13vw] md:text-[10vw]">{content.hero.nameLine1}</span>
             <span className="hero-name-line block text-[15vw] sm:text-[13vw] md:text-[10vw]">{content.hero.nameLine2}</span>
@@ -412,13 +393,7 @@ export default function Home() {
             <div className="flex h-[280px] gap-1 overflow-hidden sm:h-[340px] md:h-[420px]">
               <div className="relative flex-[2] overflow-hidden">
                 {/* Same file as the hero above, so it's already downloaded */}
-                <img
-                  src={largestCopy(current.hero)}
-                  alt=""
-                  aria-hidden="true"
-                  className="h-full w-full object-cover"
-                  decoding="async"
-                />
+                <HeroPicture set={current} className="h-full w-full" />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-sumi via-transparent to-transparent" />
               </div>
               {/* Side photos: hidden on phones, where lazy loading means they're never downloaded.
