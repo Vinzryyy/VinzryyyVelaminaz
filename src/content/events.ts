@@ -171,7 +171,7 @@ export const events: Event[] = [
     "date": "22 October 2026",
     "gear": "Canon EOS R8",
     "subtitle": "Welcoming AKB48 to Jakarta, two days before the festival.",
-    "description": "AKB48 members landing at Soekarno–Hatta International Airport, two days before the JKT48 & AKB48 meet and greet festival. Ten arrivals, one frame each.",
+    "description": "AKB48 members landing at Soekarno–Hatta International Airport, two days before the JKT48 & AKB48 meet and greet festival. Nine members in ten frames.",
     "featured": false,
     "photos": [
       {
@@ -554,9 +554,9 @@ export const events: Event[] = [
     "tateText": "",
     "location": "LaLaport BBCC, Kuala Lumpur",
     "date": "August 2026",
-    "gear": "Canon Eos R8",
-    "subtitle": "",
-    "description": "JKT48's stage show at LaLaport BBCC Day2 — closer and more intimate than an arena date. Fiony and Lulu shared a duet moment that stopped the room, and Oline's solo was pure presence. Four frames from a night that deserved forty.",
+    "gear": "Canon EOS R8",
+    "subtitle": "Day two of JKT48 on stage at LaLaport BBCC.",
+    "description": "JKT48’s second stage day at LaLaport BBCC, Kuala Lumpur. Twenty frames, most of them close-ups taken mid-song.",
     "featured": false,
     "photos": [
       {
@@ -709,9 +709,9 @@ export const events: Event[] = [
     "tateText": "第一巻 · 舞台",
     "location": "LaLaport BBCC, Kuala Lumpur",
     "date": "August 2026",
-    "gear": "Canon EOS R5",
-    "subtitle": "28 frames from Quadlips' electrifying opening night in KL.",
-    "description": "The first of two nights at LaLaport BBCC. Quadlips brought the full squad — Cole, Fame, Feni, and Mashiro — with a setlist built to fill the atrium. Shot from the front barrier and the side aisles, chasing stage light and unscripted moments between choreography.",
+    "gear": "Canon EOS R8",
+    "subtitle": "28 frames from the first of two days at LaLaport BBCC.",
+    "description": "The first of two performance days at LaLaport BBCC, with all four members on stage: Cole, Fame, Feni, and Mashiro. Mostly solo moments, a few pairs, and the full squad in formation.",
     "featured": true,
     "photos": [
       {
@@ -976,9 +976,9 @@ export const events: Event[] = [
     "tateText": "第二巻 · 舞台",
     "location": "LaLaport BBCC, Kuala Lumpur",
     "date": "August 2026",
-    "gear": "Canon EOS R5",
-    "subtitle": "Night two — Feni in the warm closing light.",
-    "description": "The second night was quieter backstage but louder out front. Feni carried the encore with a vocal performance that silenced the atrium. These three frames are from the last fifteen minutes.",
+    "gear": "Canon EOS R8",
+    "subtitle": "Day two — Cole, Fame, Feni, and Mashiro in blue light.",
+    "description": "The second performance day at LaLaport BBCC, in 140 frames. Cole, Fame, Feni, and Mashiro under blue stage light, plus a set of collages for each member.",
     "featured": true,
     "photos": [
       {
@@ -2008,8 +2008,8 @@ export const events: Event[] = [
     "location": "LaLaport BBCC, Kuala Lumpur",
     "date": "August 2026",
     "gear": "Canon EOS R8",
-    "subtitle": "Fan meet energy — Cole, Fame, Feni, and Mashiro up close.",
-    "description": "The Don Bon fan meeting series puts the members at arm's length. No barricade, no pit — just eye contact and conversation. The light was harsh fluorescent overhead, so I shot wide open and let the backgrounds melt.",
+    "subtitle": "Quadlips in yukata — Cole, Fame, Feni, and Mashiro.",
+    "description": "Quadlips in yukata for the first Don Bon day at LaLaport BBCC. Portraits up close with paper fans, then the dance under the stage lights. Thirty-three frames.",
     "featured": false,
     "photos": [
       {
@@ -2279,9 +2279,9 @@ export const events: Event[] = [
     "tateText": "第四巻 · 街",
     "location": "LaLaport BBCC, Kuala Lumpur",
     "date": "August 2026",
-    "gear": "Canon EOS R5",
-    "subtitle": "In-store appearance — Fame, Feni, and Mashiro at KKV.",
-    "description": "A compact in-store event at KKV. The space was tight, the lighting was retail fluorescent, and the energy was intimate. Shot almost entirely at f/1.2 to separate the members from the shelves behind them.",
+    "gear": "Canon EOS R8",
+    "subtitle": "In-store appearance — Cole, Fame, Feni, and Mashiro at KKV.",
+    "description": "Quadlips at the KKV store in LaLaport BBCC. 101 frames of Cole, Fame, Feni, and Mashiro with fruit, photo backdrops, and plenty of faces pulled for the camera.",
     "featured": false,
     "photos": [
       {
@@ -3049,9 +3049,9 @@ export const events: Event[] = [
     "tateText": "第五巻 · 舞台",
     "location": "LaLaport BBCC, Kuala Lumpur",
     "date": "August 2026",
-    "gear": "Canon EOS R5",
-    "subtitle": "Opening night for KLP48 at LaLaport BBCC.",
-    "description": "KLP48's debut performance at LaLaport BBCC. Amanda, Devi, and Khalies on stage under full production lighting. The energy out front was electric — a hometown crowd that had been waiting for this.",
+    "gear": "Canon EOS R8",
+    "subtitle": "Performance day one for KLP48 at LaLaport BBCC.",
+    "description": "KLP48 on home ground: LaLaport BBCC, where the group’s own theatre opened in December 2025. Fifty-four frames of the first performance day, with Amanda, Devi, Khalies, and the rest of the lineup.",
     "featured": false,
     "photos": [
       {
@@ -3451,8 +3451,8 @@ export const events: Event[] = [
     "location": "LaLaport BBCC, Kuala Lumpur",
     "date": "August 2026",
     "gear": "Canon EOS R8",
-    "subtitle": "Night two — Devi and Khalies close the weekend.",
-    "description": "The second and final night. Tighter setlist, louder crowd, better light. Devi and Khalies carried the encore with a stripped-down acoustic arrangement that silenced the entire atrium.",
+    "subtitle": "Day two — KLP48 in white and green.",
+    "description": "The second performance day for KLP48 at LaLaport BBCC. Twenty-two frames of the white and green stage costumes, with Devi and Khalies among the members on stage.",
     "featured": false,
     "photos": [
       {
@@ -4208,7 +4208,7 @@ export const events: Event[] = [
     "date": "August 2026",
     "gear": "Canon EOS R8",
     "subtitle": "In-store signing with Devi, Khalies, Isabel, and Yishyan.",
-    "description": "KLP48 took over the KKV store for an afternoon signing session. Devi, Khalies, Isabel, and Yishyan spent three hours meeting fans in the tight aisles between bookshelves. The overhead lighting was unforgiving, but shooting wide open turned it into something workable.",
+    "description": "KLP48 at the KKV store in LaLaport BBCC. Fifty-nine frames of Devi, Khalies, Isabel, Yishyan, and other members with fruit, handwritten cards, and Japan travel backdrops.",
     "featured": true,
     "photos": [
       {
@@ -4668,9 +4668,9 @@ export const events: Event[] = [
     "tateText": "第八巻 · 空港",
     "location": "KLIA, Kuala Lumpur",
     "date": "August 2026",
-    "gear": "Canon EOS R5",
+    "gear": "Canon EOS R8",
     "subtitle": "Airport arrivals — Anin, Feni, Fiony, Indah, Levi, and Lyn.",
-    "description": "JKT48 landed at KLIA for their KL schedule. The arrivals hall is all overhead fluorescent and reflective floors — terrible light for most cameras, but at f/1.2 the background melts and you get these intimate frames in the middle of airport chaos.",
+    "description": "JKT48 at KLIA for their Kuala Lumpur schedule. Thirty-five frames from the airport, with Anin, Feni, Fiony, Indah, Levi, and Lyn.",
     "featured": true,
     "photos": [
       {
@@ -4964,9 +4964,9 @@ export const events: Event[] = [
     "tateText": "第九巻 · 縁",
     "location": "LaLaport BBCC, Kuala Lumpur",
     "date": "August 2026",
-    "gear": "Canon EOS R5",
-    "subtitle": "Fan meet — Anin, Erin, and Fiony up close.",
-    "description": "JKT48's Don Bon fan meeting in KL. Anin, Erin, and Fiony at arm's length with their fans. The overhead lighting was the usual fluorescent challenge, but shooting at f/1.2 dissolved the background into something painterly.",
+    "gear": "Canon EOS R8",
+    "subtitle": "Anin, Erin, and Fiony in yukata, up close.",
+    "description": "JKT48 in yukata for Don Bon day one at LaLaport BBCC. Nine frames of Anin, Erin, and Fiony, taken close to the crowd.",
     "featured": false,
     "photos": [
       {
@@ -5060,8 +5060,8 @@ export const events: Event[] = [
     "location": "LaLaport BBCC, Kuala Lumpur",
     "date": "August 2026",
     "gear": "Canon EOS R8",
-    "subtitle": "Three Jakarta stars, one KL night — dusk to dark.",
-    "description": "The second day unfolds as evening bleeds into night, JKT48 trading pop for the precision of traditional Japanese dance. Under LaLaport's glow, three silhouettes move through ritual and rhythm. The Canon R8 catches every pause, every breath — a quiet archive of motion.",
+    "subtitle": "Day two — five close frames in yukata.",
+    "description": "JKT48 back in yukata for Don Bon day two at LaLaport BBCC. A short set: five close frames of the members in the crowd.",
     "featured": false,
     "photos": [
       {
@@ -5129,8 +5129,8 @@ export const events: Event[] = [
     "location": "LaLaport BBCC, Kuala Lumpur",
     "date": "August 2026",
     "gear": "Canon EOS R8",
-    "subtitle": "Day two — Quadlips, where glass light met the last hour.",
-    "description": "The Don Bon series returns for its second act. Quadlips owned the afternoon, her movement cutting through the venue’s windowed glow. These 104 frames hold the final hour, when overheads and daylight fused into a single fleeting palette.",
+    "subtitle": "Day two — Quadlips dancing in yukata, fans in hand.",
+    "description": "Quadlips back in yukata for day two at LaLaport BBCC, dancing with paper fans. 104 frames of Cole, Fame, Feni, and Mashiro, including collages of each member.",
     "featured": true,
     "photos": [
       {
@@ -5926,8 +5926,8 @@ export const events: Event[] = [
     "location": "LaLaport BBCC, Kuala Lumpur",
     "date": "August 2026",
     "gear": "Canon EOS R8",
-    "subtitle": "Eighty-six frames of a night that breathed.",
-    "description": "JKT48 at LaLaport BBCC — a stage closer than memory allows. Fiony and Lulu's duet held the room in amber, while Oline's solo burned through the lens. Four shots, but the night bled past the frame.",
+    "subtitle": "Eighty-six frames of JKT48 on stage in Kuala Lumpur.",
+    "description": "JKT48’s first stage day at LaLaport BBCC. Eighty-six frames of the show, with Fiony and Lulu together, Oline on stage, and the group in motion.",
     "featured": true,
     "photos": [
       {
