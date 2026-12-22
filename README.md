@@ -28,7 +28,7 @@ Event photos usually end up scattered across social media posts, compressed and 
 
 ## Built with
 
-React 19, TypeScript, Vite, Tailwind CSS 4, GSAP, React Router 7 and sharp. Tested with Vitest and Testing Library. Hosted on Vercel.
+React 19, TypeScript, Vite, Tailwind CSS 4, React Router 7 and sharp. Tested with Vitest and Testing Library. Hosted on Vercel.
 
 ## Run it locally
 
@@ -50,6 +50,7 @@ The first build is slow because it makes the smaller copies of every photo. Late
 | --- | --- |
 | `src/content/events.ts` | Every event and photo |
 | `src/content/heroPhotos.ts` | The hand-picked photos on the home page hero |
+| `src/content/todaysFrames.ts` | The hand-picked photos “Today’s frame” rotates through |
 | `src/content/page.ts` | Home page text |
 | `src/pages`, `src/components` | The interface |
 | `src/lib` | Logic without UI: members, image sizes, publishing |

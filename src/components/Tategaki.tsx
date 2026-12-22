@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { glossCaption } from "@/lib/japan";
+import { gloss } from "@/lib/japan";
 
 /**
  * Big vertical brush titles (縦書き), the way Japanese sites set a section's
@@ -39,6 +39,24 @@ export function BrushVertical({
   );
 }
 
+const plain = (text: string) => text.toLowerCase().replace(/[’']/g, "");
+
+/**
+ * "zenkan, every volume": how a kanji title is read, in italics as foreign
+ * words are set, and what it means.
+ */
+export function Reading({ jp, meaning, className = "" }: { jp: string; meaning?: string; className?: string }) {
+  const g = gloss(jp);
+  if (!g) return meaning ? <span className={className}>{meaning}</span> : null;
+  const text = meaning === undefined || plain(meaning) === plain(g.meaning) ? g.meaning : meaning;
+  return (
+    <span className={className}>
+      <span lang="ja-Latn" className="font-reading italic">{g.reading}</span>
+      {text && `, ${text}`}
+    </span>
+  );
+}
+
 /**
  * Section heading: the Japanese word big and vertical on the left, its
  * reading and meaning as a small line above the English title.
@@ -49,39 +67,31 @@ export function SectionHeading({
   id,
   as: Tag = "h2",
   meta,
-  children,
   className = "",
   center = false,
-  caption: captionOverride,
+  meaning,
 }: {
   jp: string;
-  title: ReactNode;
-  /** Replaces the glossary's "reading · meaning" line. */
-  caption?: string;
+  title: string;
+  /** Replaces the glossary's meaning. */
+  meaning?: string;
   id?: string;
   as?: "h1" | "h2";
   meta?: ReactNode;
-  children?: ReactNode;
   className?: string;
   center?: boolean;
 }) {
-  const caption = captionOverride ?? glossCaption(jp);
+  // A meaning that only repeats the title ("Today's frame") is left out
+  const shown = meaning ?? gloss(jp)?.meaning ?? "";
   return (
     <div className={`flex items-start gap-4 sm:gap-6 ${center ? "justify-center" : ""} ${className}`}>
-      <BrushVertical text={jp} className="shrink-0 text-[2.5rem] leading-none text-gold/80 sm:text-5xl md:text-6xl" />
-      <div className={`min-w-0 pt-1 ${center ? "text-left" : "flex-1"}`}>
-        {caption && (
-          <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-sakura/70">
-            <span lang="ja" className="sr-only">{jp}: </span>
-            {caption}
-          </p>
-        )}
-        <Tag id={id} className="mt-1 font-display text-2xl font-bold text-ink md:text-3xl">
+      <BrushVertical text={jp} className="shrink-0 text-[2.5rem] leading-none text-gold sm:text-5xl md:text-6xl" />
+      <div className={`min-w-0 ${center ? "text-left" : "flex-1"}`}>
+        <Reading jp={jp} meaning={plain(shown) === plain(title) ? "" : shown} className="block text-sm text-sakura/90" />
+        <Tag id={id} className="mt-0.5 font-display text-[1.75rem] font-bold leading-tight text-ink md:text-4xl">
           {title}
         </Tag>
         {meta}
-        {!center && <div className="mt-3 h-px bg-gradient-to-r from-hairline to-transparent" />}
-        {children}
       </div>
     </div>
   );

@@ -1,4 +1,6 @@
+// Relative imports only: the build scripts load this file too, and they don't know "@/"
 import type { Event, Photo } from "./types";
+import { todaysFrames } from "../content/todaysFrames";
 import { isFilenameTitle, readableTitle } from "./photoTitle";
 
 /**
@@ -23,8 +25,9 @@ const NAME = /^[A-Z](?=[A-Za-z'’-]*[a-z])[A-Za-z'’-]{1,24}$/;
 /** Capitalised words that are not people. */
 const NOT_NAMES = new Set([
   "Backstage", "Closing", "Concert", "Cover", "Crowd", "Encore", "Ending", "Fan", "Fans",
-  "Finale", "Full", "Group", "Member", "Members", "Opening", "Performance", "Photo",
-  "Rehearsal", "Selfie", "Show", "Squad", "Stage", "Team", "Theater", "Theatre", "Unit", "Untitled",
+  "Finale", "Full", "Group", "Laugh", "Member", "Members", "Opening", "Performance", "Photo",
+  "Pout", "Rehearsal", "Selfie", "Show", "Smile", "Squad", "Stage", "Team", "Theater", "Theatre",
+  "Unit", "Untitled", "Wave", "Wink",
 ]);
 
 /** The member names in one title: "Eli & Feni" → ["Eli", "Feni"]. */
@@ -117,6 +120,20 @@ export function getMember(events: Event[], slug: string): Member | undefined {
   return getMembers(events).find((m) => m.slug === slug);
 }
 
+const HAND_PICKED = new Set(todaysFrames);
+
+/**
+ * The photo for a member's card: one of them alone, hand-picked for "Today's
+ * frame" (a clear face, never a collage), upright if there is one. Members
+ * without a hand-picked photo get their first upright one.
+ */
+export function memberCover(member: Member): MemberPhoto {
+  const upright = ({ photo }: MemberPhoto) => (photo.height ?? 0) > (photo.width ?? 0);
+  const picked = member.photos.filter(({ photo }) => HAND_PICKED.has(photo.src!));
+  const alone = picked.filter(({ photo }) => namesInTitle(photo.title).length === 1);
+  return alone.find(upright) ?? alone[0] ?? member.photos.find(upright) ?? picked[0] ?? member.photos[0];
+}
+
 /** Who is already named in these photos, most photographed first. */
 export function namesInPhotos(photos: Photo[], eventTitle?: string): string[] {
   const counts = new Map<string, number>();
@@ -133,8 +150,8 @@ function escapeRegExp(text: string): string {
  * button): "Feni (1)", "Feni (2)"…, numbered on from the event's own
  * "Feni (n)" titles; "Eli & Feni" for two people. The "(n)" form is on
  * purpose: it puts the photos on the member's page and leaves the event
- * page's layout alone, whereas PhotoGrid folds titles ending in a bare
- * number or numeral ("Feni II") into a filmstrip.
+ * page's layout alone, whereas PhotoGrid sets titles ending in a bare
+ * number or numeral ("Feni II") apart as a series with its own label.
  */
 export function namePhotos(photos: Photo[], indices: ReadonlySet<number>, name: string): Photo[] {
   const who = name.trim().replace(/\s+/g, " ");

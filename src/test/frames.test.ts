@@ -2,6 +2,9 @@ import { describe, it, expect } from "vitest";
 import type { Event, Photo } from "@/lib/types";
 import { dayKey, frameOfTheDay, getAllFrames, hashString, seededRandom, type FrameRef } from "@/lib/frames";
 import { masonry } from "@/lib/masonry";
+import { events as publishedEvents } from "@/content/events";
+import { todaysFrames } from "@/content/todaysFrames";
+import { isFilenameTitle } from "@/lib/photoTitle";
 
 const photo = (title: string, extra: Partial<Photo> = {}): Photo => ({ title, story: "", src: `/g/${title}.webp`, width: 1280, height: 1920, ...extra });
 const event = (slug: string, photos: Photo[]): Event => ({ slug, title: slug, photos }) as unknown as Event;
@@ -58,6 +61,24 @@ describe("today's frame", () => {
     const mixed = getAllFrames([event("m", [photo("A", { width: undefined, height: undefined }), photo("B")])]);
     for (let d = 1; d <= 20; d++) expect(frameOfTheDay(mixed, `2026-01-${d}`)?.photo.title).toBe("B");
     expect(frameOfTheDay([], "2026-12-04")).toBeUndefined();
+  });
+});
+
+describe("today's frame picks", () => {
+  const all = getAllFrames(publishedEvents);
+  const picked = all.filter((f) => todaysFrames.includes(f.photo.src!));
+
+  it("are all in the archive, once each, with a real title", () => {
+    expect(new Set(todaysFrames).size).toBe(todaysFrames.length);
+    expect(picked.map((f) => f.photo.src).sort()).toEqual([...todaysFrames].sort());
+    const originals = picked.map((f) => f.event.photos[f.index]);
+    expect(originals.filter((p, i) => isFilenameTitle(p.title, picked[i].event.title))).toEqual([]);
+  });
+
+  it("each get a day before any comes back", () => {
+    const start = Date.parse("2026-12-22");
+    const shown = todaysFrames.map((_, d) => frameOfTheDay(all, new Date(start + d * 86_400_000).toISOString().slice(0, 10))?.photo.src);
+    expect(new Set(shown).size).toBe(todaysFrames.length);
   });
 });
 

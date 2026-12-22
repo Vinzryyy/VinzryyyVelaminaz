@@ -760,7 +760,7 @@ export function PhotoManager({
             )}
 
             {/* Quick actions */}
-            <div className="absolute right-1 top-1 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+            <div className="absolute right-1 top-1 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 touch-show">
               {photo.src && (
                 <button
                   onClick={(e) => { e.stopPropagation(); onCoverChange(photo.src!); }}

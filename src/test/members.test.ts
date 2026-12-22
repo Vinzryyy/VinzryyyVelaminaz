@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import type { Event, Photo } from "@/lib/types";
-import { getMember, getMembers, memberSlug, namePhotos, namesInPhoto, namesInPhotos, namesInTitle } from "@/lib/members";
+import { getMember, getMembers, memberCover, memberSlug, namePhotos, namesInPhoto, namesInPhotos, namesInTitle, type Member } from "@/lib/members";
 import { events as siteEvents } from "@/content/events";
+import { todaysFrames } from "@/content/todaysFrames";
 
 const photo = (title: string, extra: Partial<Photo> = {}): Photo => ({ title, story: "", src: `/g/${title}.webp`, ...extra });
 const event = (slug: string, group: string, photos: Photo[]): Event =>
@@ -19,7 +20,7 @@ describe("names in titles", () => {
   });
 
   it("ignores things that aren't people", () => {
-    for (const t of ["Full Squad", "Full Team", "Last Bow", "KLP48", "KLP48 Theatre", "Jkt48", "MC", "@kohina_narita", "IMG_6331", "", "Hands in the Air"]) {
+    for (const t of ["Full Squad", "Full Team", "Last Bow", "KLP48", "KLP48 Theatre", "Jkt48", "MC", "@kohina_narita", "IMG_6331", "", "Hands in the Air", "Pout", "Smile", "Wink"]) {
       expect(namesInTitle(t), t).toEqual([]);
     }
   });
@@ -62,6 +63,32 @@ describe("member pages", () => {
     expect(members.length).toBeGreaterThan(0);
     expect(new Set(members.map((m) => m.slug)).size).toBe(members.length);
     for (const m of members) expect(m.name, m.slug).toMatch(/[a-z]/);
+  });
+});
+
+describe("the photo on a member's card", () => {
+  const [pickedA, pickedB, pickedC] = todaysFrames;
+  const entry = (src: string, title: string, shape: "wide" | "tall") => ({
+    photo: photo(title, { src, ...(shape === "wide" ? { width: 1920, height: 1280 } : { width: 1280, height: 1920 }) }),
+    event: event("a", "JKT48", []),
+    index: 0,
+  });
+  const member = (...photos: Member["photos"]): Member => ({ name: "Feni", slug: "feni", photos, groups: [], eventCount: 1 });
+
+  const collage = entry("/g/collage.webp", "Feni (1)", "tall");
+  const pair = entry(pickedA, "Eli & Feni", "tall");
+  const wide = entry(pickedB, "Feni (2)", "wide");
+  const tall = entry(pickedC, "Feni (3)", "tall");
+
+  it("is a hand-picked one of them alone, upright if there is one", () => {
+    expect(memberCover(member(collage, pair, wide, tall))).toBe(tall);
+    expect(memberCover(member(collage, pair, wide))).toBe(wide);
+  });
+
+  it("falls back to their first upright photo, then to their first", () => {
+    const first = entry("/g/first.webp", "Feni (4)", "wide");
+    expect(memberCover(member(first, collage))).toBe(collage);
+    expect(memberCover(member(first))).toBe(first);
   });
 });
 

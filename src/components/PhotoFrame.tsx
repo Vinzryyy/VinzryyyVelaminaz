@@ -1,122 +1,95 @@
-import { useState, useRef, useEffect } from "react";
-import { toKanji, placeholder } from "@/lib/data";
+import { memo, useRef, useState, type CSSProperties } from "react";
+import { photoShape } from "@/lib/justified";
 import type { Photo } from "@/lib/types";
+import { placeholder } from "@/lib/data";
 import { ResponsiveImg } from "./ResponsiveImg";
 
 /**
- * A single photo in the grid.
- * Shows a kanji frame number, hover veil with title + EXIF summary.
- * Uses IntersectionObserver to defer image loading until near-viewport.
+ * One photo on an event page or a photo wall, shown whole: the frame takes the
+ * photo's own shape. Pointing at it, or tabbing to it, names it. Phones get
+ * the photo alone, and the name in the viewer.
  */
-export function PhotoFrame({
+export const PhotoFrame = memo(function PhotoFrame({
   photo,
   index,
-  aspectClass,
-  sizes = "(min-width: 640px) 33vw, 100vw",
-  onClick,
+  onOpen,
+  detail,
+  crop,
+  sizes,
+  style,
 }: {
   photo: Photo;
+  /** Place in the list the viewer pages through. */
   index: number;
-  aspectClass: string;
+  onOpen: (index: number) => void;
+  /** Second line under the name: the event, or the camera settings. */
+  detail?: string;
+  /** An aspect class ("aspect-square") to crop to, instead of the whole photo. */
+  crop?: string;
   /** Width the photo is drawn at, so the browser can pick a small enough copy. */
-  sizes?: string;
-  onClick: () => void;
+  sizes: string;
+  style?: CSSProperties;
 }) {
-  const hasSrc = !!photo.src;
   const [loaded, setLoaded] = useState(false);
-  const [errored, setErrored] = useState(false);
-  const [inView, setInView] = useState(false);
-  const frameRef = useRef<HTMLButtonElement>(null);
-  const imgRef = useRef<HTMLImageElement>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const seen = useRef(false);
 
-  // Handle cached images that load before onLoad attaches
-  useEffect(() => {
-    if (inView && imgRef.current?.complete && imgRef.current.naturalWidth > 0) {
-      setLoaded(true);
-    }
-  }, [inView]);
-
-  useEffect(() => {
-    if (!hasSrc) return;
-    const el = frameRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "200px" },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [hasSrc]);
+  const open = () => {
+    if (!failed) return onOpen(index);
+    setFailed(false);
+    setLoaded(false);
+    setAttempt((n) => n + 1);
+  };
 
   return (
     <button
-      ref={frameRef}
-      className={`photo-frame group relative w-full cursor-pointer overflow-hidden border border-hairline bg-card p-0 text-left ${aspectClass}`}
-      onClick={onClick}
-      aria-label={`View ${photo.title}`}
+      type="button"
+      data-photo={index}
+      onClick={open}
+      aria-label={failed ? `${photo.title} didn’t load. Try again` : `View ${photo.title}${detail ? `, ${detail}` : ""}`}
+      className={`photo-frame group relative block w-full min-w-0 cursor-pointer overflow-hidden rounded-[2px] bg-card text-left focus-visible:z-10 ${crop ?? ""}`}
+      style={{ aspectRatio: crop ? undefined : photoShape(photo), ...style }}
     >
-      {hasSrc ? (
-        <>
-          {/* Shimmer placeholder — removed once the photo decodes */}
-          {!loaded && !errored && <div className="skeleton absolute inset-0 overflow-hidden bg-card" aria-hidden="true" />}
-          {/* Error state with retry */}
-          {errored && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center bg-card">
-              <svg className="mb-2 h-5 w-5 text-faint" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
-              </svg>
-              <button
-                onClick={(e) => { e.stopPropagation(); setErrored(false); setLoaded(false); }}
-                className="font-mono text-[9px] text-muted transition-colors hover:text-bloom"
-              >
-                Retry
-              </button>
-            </div>
-          )}
-          {inView && !errored && (
-            <ResponsiveImg
-              ref={imgRef}
-              src={photo.src}
-              alt={photo.title}
-              width={photo.width}
-              height={photo.height}
-              decoding="async"
-              draggable={false}
-              onLoad={() => setLoaded(true)}
-              onError={() => { setErrored(true); setLoaded(true); }}
-              className={`img-blur-up absolute inset-0 h-full w-full object-cover transition-transform duration-300 ${loaded ? "img-loaded" : ""}`}
-              sizes={sizes}
-            />
-          )}
-        </>
-      ) : (
-        <div
-          className="absolute inset-0 transition-transform duration-300"
-          style={{ background: placeholder(index) }}
+      {!photo.src && <span className="absolute inset-0" style={{ background: placeholder(index) }} />}
+
+      {photo.src && !failed && (
+        <ResponsiveImg
+          key={attempt}
+          ref={(img) => {
+            // A photo from the cache can finish before onLoad is attached
+            if (img?.complete && img.naturalWidth > 0 && !seen.current) {
+              seen.current = true;
+              setLoaded(true);
+            }
+          }}
+          src={photo.src}
+          alt={photo.title}
+          width={photo.width}
+          height={photo.height}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          sizes={sizes}
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+          className={`absolute inset-0 h-full w-full object-cover motion-reduce:transition-none ${loaded ? "opacity-100" : "opacity-0"}`}
         />
       )}
 
-      {/* Kanji frame number */}
-      <span className="absolute left-2.5 top-2.5 z-10 font-jp text-xs text-gold/60" aria-hidden="true" lang="ja">
-        {toKanji(index + 1)}
-      </span>
+      {failed && (
+        <span className="absolute inset-0 flex items-center justify-center px-3 text-center text-sm text-muted" aria-hidden="true">
+          Didn’t load. Try again
+        </span>
+      )}
 
-      {/* Hover veil — visual only, button's aria-label provides the accessible name */}
-      <div className="frame-veil pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-sumi/85 via-transparent to-transparent p-4 opacity-0 transition-opacity duration-300" aria-hidden="true">
-        <h4 className="font-display text-sm font-semibold text-ink">
-          {photo.title}
-        </h4>
-        <p className="mt-0.5 font-mono text-[11px] text-sakura/70">
-          {[photo.lens, photo.aperture, photo.shutter, photo.iso != null ? `ISO ${photo.iso}` : null]
-            .filter((v): v is string => v != null)
-            .join(" · ")}
-        </p>
-      </div>
+      <span
+        aria-hidden="true"
+        className="frame-veil pointer-events-none absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/80 via-black/10 to-transparent p-3 opacity-0 transition-opacity duration-200 group-focus-visible:opacity-100"
+      >
+        <span className="font-display text-sm font-semibold text-white">{photo.title}</span>
+        {detail && <span className="mt-0.5 line-clamp-2 text-xs text-white/85">{detail}</span>}
+      </span>
     </button>
   );
-}
+});

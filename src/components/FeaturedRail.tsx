@@ -1,24 +1,22 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FocusEvent } from "react";
 import { Link } from "react-router";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
 import type { Event } from "@/lib/types";
-import { placeholder, toKanji } from "@/lib/data";
+import { placeholder } from "@/lib/data";
 import { ResponsiveImg } from "./ResponsiveImg";
-import { ScrollReveal } from "./ScrollReveal";
 import { SectionHeading } from "@/components/Tategaki";
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+import { useSectionLink } from "@/lib/useSectionLink";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /**
  * Home page row of the events ticked "Featured event" in the admin.
  *
- * On desktop the section pins and the row slides sideways as you scroll down,
- * so scrolling walks through the cards one by one. On phones, and for anyone
- * with reduced motion turned on, it stays a plain swipeable row.
+ * On big screens the section stays put and the row slides sideways as you
+ * scroll down, so scrolling walks through the cards one by one. That is all
+ * CSS (`.rail` in index.css): the browser moves the row along with the page by
+ * itself, where a script would always be a moment late. On phones, for people
+ * with reduced motion turned on, and in browsers that don't know scroll
+ * timelines yet, it's a plain swipeable row.
  */
 export function FeaturedRail({ events }: { events: Event[] }) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -26,118 +24,62 @@ export function FeaturedRail({ events }: { events: Event[] }) {
   // The photos load lazily, but browsers don't fetch the ones sitting off to
   // the side of the row until they slide into view, so cards would arrive
   // blank mid-scroll. Once the section gets close, load them all.
-  const [eager, setEager] = useState(false);
-  const slugs = events.map((e) => e.slug).join(",");
+  const [near, setNear] = useState(false);
 
-  useGSAP(
-    () => {
-      ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: "top bottom+=800",
-        once: true,
-        onEnter: () => setEager(true),
-      });
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && setNear(true), { rootMargin: "800px 0px" });
+    observer.observe(sectionRef.current!);
+    return () => observer.disconnect();
+  }, []);
 
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
-        const section = sectionRef.current!;
-        const track = trackRef.current!;
+  // Tabbing to a card that is still off to the side: scroll the page to the
+  // point where that card sits in the middle of the screen. The plain row
+  // needs no help, there the browser brings the card into view.
+  const showFocusedCard = (e: FocusEvent<HTMLUListElement>) => {
+    const section = sectionRef.current!;
+    const track = trackRef.current!;
+    const card = e.target.closest("li");
+    if (!card || !e.target.matches(":focus-visible") || getComputedStyle(track).animationName === "none") return;
+    const travel = section.offsetHeight - window.innerHeight;
+    const centred = card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
+    window.scrollTo({ top: section.getBoundingClientRect().top + window.scrollY + Math.min(travel, Math.max(0, centred)) });
+  };
 
-        // How far the row slides so that its last card ends fully in view.
-        const distance = () => {
-          const last = track.lastElementChild as HTMLElement | null;
-          if (!last) return 0;
-          const padRight = parseFloat(getComputedStyle(track).paddingRight) || 0;
-          return Math.max(0, last.offsetLeft + last.offsetWidth + padRight - track.clientWidth);
-        };
-
-        // GSAP moves the row from here on, so it stops being a swipe scroller.
-        gsap.set(track, { overflow: "visible", scrollSnapType: "none" });
-
-        const tween = gsap.to(track, {
-          x: () => -distance(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: section,
-            start: "top top",
-            end: () => `+=${distance()}`,
-            pin: true,
-            scrub: 0.6,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            // Pinning adds scroll length that the reveal animations further
-            // down have to include. Setting a refreshPriority makes
-            // ScrollTrigger measure every trigger top to bottom, this one first.
-            refreshPriority: 1,
-          },
-        });
-
-        // Tabbing to a card that is still off to the side: scroll the page to
-        // the point where that card sits in the middle of the screen.
-        const onFocus = (e: FocusEvent) => {
-          const target = e.target as HTMLElement;
-          const card = target.closest("li");
-          const st = tween.scrollTrigger;
-          if (!card || !st || !target.matches(":focus-visible")) return;
-          const centred = card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
-          window.scrollTo({
-            top: st.start + Math.min(distance(), Math.max(0, centred)),
-            behavior: "smooth",
-          });
-        };
-        track.addEventListener("focusin", onFocus);
-        return () => track.removeEventListener("focusin", onFocus);
-      });
-    },
-    { scope: sectionRef, dependencies: [slugs], revertOnUpdate: true },
-  );
-
-  const scrollToEvents = () =>
-    document.getElementById("events")?.scrollIntoView({ behavior: "smooth" });
+  const sectionLink = useSectionLink();
 
   return (
     <section
       ref={sectionRef}
       aria-labelledby="featured-heading"
-      data-edge="厳選"
-      className="relative overflow-x-clip py-16 sm:py-20 md:flex md:min-h-[100svh] md:flex-col md:justify-center"
+      // The cards run to the screen's edge, where the running label would cover them
+      data-edge=""
+      className="rail"
+      style={{ "--cards": events.length } as CSSProperties}
     >
-      {/* Ambient glow */}
-      <div className="pointer-events-none absolute -left-40 top-1/3 h-[24rem] w-[24rem] rounded-full bg-bloom/[0.05] blur-[180px]" />
+      <div className="rail-length">
+        <div className="rail-screen relative overflow-x-clip py-16 sm:py-20 md:flex md:min-h-[100svh] md:flex-col md:justify-center">
+          {/* Ambient glow */}
+          <div className="pointer-events-none absolute -left-80 top-0 h-[44rem] w-[44rem] bg-[radial-gradient(closest-side,rgb(212_148_90/0.045),transparent)]" />
 
-      <ScrollReveal className="relative mx-auto mb-8 w-full max-w-[1400px] px-4 sm:px-6 md:mb-10 md:px-10">
-        <div className="flex items-end justify-between gap-6">
-          <SectionHeading
-            jp="厳選"
-            id="featured-heading"
-            title="Featured"
-            className="min-w-0 flex-1"
-            meta={
-              <p className="mt-2 text-[13px] tracking-wider text-muted">
-                <span className="font-jp text-gold/80" lang="ja">{toKanji(events.length)}</span> handpicked events
-              </p>
-            }
-          />
-          <button
-            type="button"
-            onClick={scrollToEvents}
-            className="group inline-flex shrink-0 items-center gap-2 rounded-full border border-hairline px-4 py-2 font-mono text-xs text-muted transition-colors duration-300 hover:border-bloom/40 hover:text-ink active:scale-95"
+          <div className="relative mx-auto mb-8 flex w-full max-w-[1400px] items-center justify-between gap-6 px-4 sm:px-6 md:mb-10 md:px-10">
+            <SectionHeading jp="厳選" id="featured-heading" title="Featured" className="min-w-0 flex-1" />
+            <a href="/#events" onClick={sectionLink("events")} className="btn-line">
+              All events
+            </a>
+          </div>
+
+          {/* Left padding lines the first card up with the heading on wide screens */}
+          <ul
+            ref={trackRef}
+            onFocus={showFocusedCard}
+            className="rail-track filmstrip relative flex items-start gap-4 overflow-x-auto px-4 pb-3 sm:gap-5 sm:px-6 md:pl-(--rail-start) md:pr-10"
           >
-            All events
-            <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-y-0.5">&darr;</span>
-          </button>
+            {events.map((event, i) => (
+              <FeaturedCard key={event.slug} event={event} index={i} total={events.length} eager={near} />
+            ))}
+          </ul>
         </div>
-      </ScrollReveal>
-
-      {/* Left padding lines the first card up with the heading on wide screens */}
-      <ul
-        ref={trackRef}
-        className="filmstrip relative flex items-start gap-4 overflow-x-auto px-4 pb-3 sm:gap-5 sm:px-6 md:pl-[max(2.5rem,calc((100%_-_1400px)/2_+_2.5rem))] md:pr-10"
-      >
-        {events.map((event, i) => (
-          <FeaturedCard key={event.slug} event={event} index={i} total={events.length} eager={eager} />
-        ))}
-      </ul>
+      </div>
     </section>
   );
 }
@@ -157,11 +99,11 @@ function FeaturedCard({
   const [loaded, setLoaded] = useState(false);
 
   return (
-    <li className="aspect-[4/3] w-[85vw] shrink-0 sm:w-[70vw] md:aspect-[3/2] md:h-[min(58svh,560px)] md:w-auto">
+    <li className="aspect-[4/3] w-[85vw] shrink-0 sm:w-[70vw] md:aspect-auto md:h-(--card-height) md:w-[calc(var(--card-height)*1.5)]">
       <Link
         to={`/events/${event.slug}`}
         aria-label={`${event.title} — ${event.location}, ${event.date}`}
-        className="group relative block h-full w-full overflow-hidden rounded-2xl border border-hairline/60 transition-colors duration-500 hover:border-bloom/30"
+        className="group relative block h-full w-full overflow-hidden rounded-[3px]"
         style={{ background: placeholder(index) }}
       >
         {cover && (
@@ -173,7 +115,7 @@ function FeaturedCard({
             // Cards are 85vw wide on phones and at most 840px wide on desktop.
             sizes="(min-width: 768px) 840px, 85vw"
             onLoad={() => setLoaded(true)}
-            className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-700 ease-out group-hover:scale-[1.04] ${
+            className={`absolute inset-0 h-full w-full object-cover ${
               loaded ? "opacity-100" : "opacity-0"
             }`}
           />
@@ -183,40 +125,23 @@ function FeaturedCard({
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
         <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/60 to-transparent" />
 
-        {/* Top: position in the row, group, photo count */}
-        <div className="absolute inset-x-0 top-0 flex items-center gap-3 p-4 sm:p-5">
-          <span className="font-mono text-[11px] tracking-[0.2em] text-white/70">
+        {/* Top: position in the row, group */}
+        <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-3 p-4 sm:p-5">
+          <span className="font-mono text-[13px] text-white">
             {pad(index + 1)} / {pad(total)}
           </span>
-          {event.group && (
-            <span className="rounded-full border border-white/10 bg-black/50 px-2.5 py-1 font-mono text-xs font-medium uppercase tracking-[0.15em] text-white/80 backdrop-blur-sm">
-              {event.group}
-            </span>
-          )}
-          <span className="ml-auto font-jp text-sm text-gold/70" lang="ja">
-            {toKanji(event.photos.length)}
-          </span>
+          {event.group && <span className="rounded-[2px] bg-black/65 px-2 py-0.5 text-xs font-medium text-white">{event.group}</span>}
         </div>
 
-        {/* Bottom: where and when, title */}
-        <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 sm:p-6">
-          <div className="min-w-0">
-            <p className="font-mono text-xs tracking-[0.04em] text-white/80">
-              {event.location} &middot; {event.date}
-            </p>
-            <h3 className="mt-1 font-display text-xl font-bold leading-tight text-white sm:text-2xl md:text-3xl">
-              {event.title}
-            </h3>
-            {event.subtitle && (
-              <p className="mt-1 line-clamp-1 text-[13px] text-white/60">{event.subtitle}</p>
-            )}
-          </div>
-          <span
-            aria-hidden="true"
-            className="shrink-0 font-mono text-xs tracking-wider text-bloom transition-transform duration-300 group-hover:translate-x-1"
-          >
-            View &rarr;
-          </span>
+        {/* Bottom: title, when, how many photos */}
+        <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6">
+          <h3 className="font-display text-xl font-bold leading-tight text-white decoration-bloom underline-offset-4 group-hover:underline sm:text-2xl md:text-3xl">
+            {event.title}
+          </h3>
+          <p className="mt-1 text-sm text-white/90">
+            {event.date}, {event.photos.length} {event.photos.length === 1 ? "photo" : "photos"}
+          </p>
+          {event.subtitle && <p className="mt-0.5 line-clamp-2 text-sm text-white/80">{event.subtitle}</p>}
         </div>
       </Link>
     </li>

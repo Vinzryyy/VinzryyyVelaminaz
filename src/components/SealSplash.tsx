@@ -1,21 +1,9 @@
 import { useEffect, useState } from "react";
 import { Hanko } from "@/components/Hanko";
 import { SEAL_READING } from "@/lib/japan";
+import { SPLASH_SEEN_KEY, splashIsDue } from "@/lib/splash";
 
-const SEEN_KEY = "vinzryyy-seal-splash";
 const TOTAL_MS = 1300;
-
-function shouldShow(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    if (sessionStorage.getItem(SEEN_KEY)) return false;
-  } catch {
-    return false;
-  }
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  // Straight to an event or photo link: show the photos, not a curtain
-  return window.location.pathname === "/";
-}
 
 /**
  * The opening stamp: on the first visit of a session the name seal is
@@ -24,11 +12,11 @@ function shouldShow(): boolean {
  * people who ask for reduced motion.
  */
 export function SealSplash() {
-  const [show, setShow] = useState(shouldShow);
+  const [show, setShow] = useState(splashIsDue);
 
   useEffect(() => {
     if (!show) return;
-    try { sessionStorage.setItem(SEEN_KEY, "1"); } catch { /* ignore */ }
+    try { sessionStorage.setItem(SPLASH_SEEN_KEY, "1"); } catch { /* ignore */ }
     const done = window.setTimeout(() => setShow(false), TOTAL_MS);
     const skip = () => setShow(false);
     window.addEventListener("keydown", skip, { once: true });
@@ -51,10 +39,10 @@ export function SealSplash() {
         <Hanko className="h-32 drop-shadow-[0_8px_30px_rgba(184,57,43,0.35)] sm:h-40" />
       </div>
       <p
-        className="font-mono text-[11px] uppercase tracking-[0.4em] text-muted"
+        className="font-display text-base italic text-muted"
         style={{ animation: "fade-up 0.5s ease-out 0.35s both" }}
       >
-        {SEAL_READING} · VinzryyySaga
+        {SEAL_READING}
       </p>
     </div>
   );

@@ -6,6 +6,10 @@ import { currentSeason, type Season } from "@/lib/japan";
  * winter. Add `?season=summer` (or spring, autumn, winter) to the URL to
  * preview another season. Purely decorative, mounted once in the root
  * layout, and hidden for people who ask for reduced motion (index.css).
+ *
+ * It runs on every page all the time, so it has to cost next to nothing: only
+ * position and opacity are animated, with as few moving elements as possible
+ * and no blur filters, which are worked out again for every frame.
  */
 
 const isMobile = typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches;
@@ -15,10 +19,10 @@ const season: Season = currentSeason();
 
 type Depth = "far" | "mid" | "near";
 const DEPTHS: Depth[] = ["far", "mid", "near"];
-const DEPTH_CONFIG: Record<Depth, { scale: [number, number]; blur: number; speed: number; opacity: [number, number]; z: number }> = {
-  far:  { scale: [0.3, 0.45], blur: 3, speed: 1.4, opacity: [0.12, 0.18], z: 4 },
-  mid:  { scale: [0.5, 0.75], blur: 1, speed: 1.0, opacity: [0.2, 0.3],   z: 5 },
-  near: { scale: [0.8, 1.1],  blur: 0, speed: 0.7, opacity: [0.3, 0.45],  z: 6 },
+const DEPTH_CONFIG: Record<Depth, { scale: [number, number]; speed: number; opacity: [number, number]; z: number }> = {
+  far:  { scale: [0.3, 0.45], speed: 1.4, opacity: [0.12, 0.18], z: 4 },
+  mid:  { scale: [0.5, 0.75], speed: 1.0, opacity: [0.2, 0.3],   z: 5 },
+  near: { scale: [0.8, 1.1],  speed: 0.7, opacity: [0.3, 0.45],  z: 6 },
 };
 
 function particle(i: number) {
@@ -68,7 +72,6 @@ function Falling({ count, shape }: { count: number; shape: "petal" | "maple" }) 
               "--petal-drift": `${p.drift}px`,
               "--petal-opacity": String(shape === "maple" ? p.opacity * 1.25 : p.opacity),
               animation: `sakura-drift ${(8 + (i % 6)) * p.cfg.speed * (shape === "maple" ? 1.15 : 1)}s ${p.delay} infinite ease-in`,
-              filter: p.cfg.blur > 0 ? `blur(${p.cfg.blur}px)` : undefined,
               zIndex: p.cfg.z,
             } as React.CSSProperties}
           >
@@ -91,25 +94,42 @@ function Falling({ count, shape }: { count: number; shape: "petal" | "maple" }) 
 
 /* ── Winter: snow (雪) ─────────────────────────────────────────── */
 
-function Snow({ count }: { count: number }) {
+/** Size of the patch of sky that one group of flakes falls in, in px. */
+const PATCH = { width: 260, height: 390 };
+const FLAKES_PER_GROUP = 3;
+
+/** Three flakes painted onto one element, so they fall as a single layer. */
+function flakes(group: number, depth: Depth) {
+  const soft = depth === "far";
+  return Array.from({ length: FLAKES_PER_GROUP }, (_, n) => {
+    const t = ((group * FLAKES_PER_GROUP + n) * 0.618) % 1;
+    const radius = (1.2 + t * 2.4) * (depth === "near" ? 1.4 : depth === "mid" ? 1 : 0.8) + (soft ? 1.2 : 0);
+    const x = 10 + ((group * 71 + n * 97) % (PATCH.width - 20));
+    const y = 10 + n * (PATCH.height / FLAKES_PER_GROUP) + ((group * 43 + n * 29) % 100);
+    const middle = soft ? 0.3 : 0.5;
+    return `radial-gradient(circle ${radius.toFixed(1)}px at ${x}px ${y}px, rgba(255,250,244,0.95), rgba(255,250,244,${middle}) 55%, rgba(255,250,244,0))`;
+  }).join(",");
+}
+
+function Snow({ groups }: { groups: number }) {
   return (
     <>
-      {Array.from({ length: count }, (_, i) => {
+      {Array.from({ length: groups }, (_, i) => {
         const p = particle(i);
-        const size = 2 + p.t * 4 * (p.depth === "near" ? 1.4 : p.depth === "mid" ? 1 : 0.6);
+        const seconds = (13 + (i % 5) * 1.5) * p.cfg.speed;
         return (
           <div
             key={i}
-            className="season-particle absolute top-0 rounded-full"
+            className="season-particle absolute top-0"
             style={{
-              left: p.left,
-              width: size,
-              height: size,
-              background: "radial-gradient(circle, rgba(255,250,244,0.95) 0%, rgba(255,250,244,0.5) 55%, rgba(255,250,244,0) 100%)",
+              ...PATCH,
+              // Spread over the width, with half a patch hanging over either side
+              left: `calc(${((i + 0.5) / groups) * 100}% - ${PATCH.width / 2}px)`,
+              background: flakes(i, p.depth),
               "--snow-opacity": String(Math.min(0.85, p.opacity * 2.2)),
               "--snow-sway": `${12 + (i % 4) * 8}px`,
-              animation: `snow-fall ${(11 + (i % 7)) * p.cfg.speed}s ${(i * 0.83) % 14}s infinite linear`,
-              filter: p.cfg.blur > 1 ? `blur(${p.cfg.blur - 1}px)` : undefined,
+              // A negative delay: the snow is already falling when the page opens
+              animation: `snow-fall ${seconds}s ${(-seconds * p.t).toFixed(2)}s infinite linear`,
               zIndex: p.cfg.z,
             } as React.CSSProperties}
           />
@@ -158,7 +178,7 @@ export function SeasonalEffects() {
     >
       {season === "spring" && <Falling count={isMobile ? 9 : 20} shape="petal" />}
       {season === "autumn" && <Falling count={isMobile ? 8 : 16} shape="maple" />}
-      {season === "winter" && <Snow count={isMobile ? 18 : 38} />}
+      {season === "winter" && <Snow groups={isMobile ? 6 : 12} />}
       {season === "summer" && <Fireflies count={isMobile ? 9 : 18} />}
     </div>
   );

@@ -1,25 +1,22 @@
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { FeaturedRail } from "@/components/FeaturedRail";
 import type { Event } from "@/lib/types";
 
-// jsdom has no matchMedia, and GSAP calls it as soon as ScrollTrigger is
-// imported, so this has to run before the imports. It reports a visitor with
-// reduced motion turned on: reveal animations are skipped (so nothing starts
-// hidden) and the rail stays the plain swipeable row.
-vi.hoisted(() => {
-  window.matchMedia = ((query: string) => ({
-    matches: query.includes("prefers-reduced-motion: reduce"),
-    media: query,
-    onchange: null,
-    addListener: () => {},
-    removeListener: () => {},
-    addEventListener: () => {},
-    removeEventListener: () => {},
-    dispatchEvent: () => false,
-  })) as unknown as typeof window.matchMedia;
-});
+// jsdom has no IntersectionObserver. This one keeps the callback, so a test can
+// say when the row comes near the screen.
+let comesNear: () => void = () => {};
+vi.stubGlobal(
+  "IntersectionObserver",
+  class {
+    constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+      comesNear = () => callback([{ isIntersecting: true }]);
+    }
+    observe() {}
+    disconnect() {}
+  },
+);
 
 function makeEvent(slug: string, overrides: Partial<Event> = {}): Event {
   return {
@@ -49,8 +46,9 @@ function renderRail(events: Event[]) {
 describe("FeaturedRail", () => {
   it("links each event to its page, in the order given", () => {
     renderRail([makeEvent("a"), makeEvent("b", { group: "KLP48" })]);
-    const links = screen.getAllByRole("link");
+    const links = within(screen.getByRole("list")).getAllByRole("link");
     expect(links.map((l) => l.getAttribute("href"))).toEqual(["/events/a", "/events/b"]);
+    expect(screen.getByRole("link", { name: "All events" })).toHaveAttribute("href", "/#events");
     expect(links[0]).toHaveAccessibleName("Title a — Jakarta, August 2026");
     expect(screen.getByRole("heading", { name: "Featured" })).toBeInTheDocument();
     expect(screen.getByText("01 / 02")).toBeInTheDocument();
@@ -66,9 +64,22 @@ describe("FeaturedRail", () => {
     expect(srcs).toEqual(["/gallery/a/cover.webp", "/gallery/b/first.webp"]);
   });
 
+  it("loads every cover once the row comes near, also the ones off to the side", () => {
+    const { container } = renderRail([makeEvent("a"), makeEvent("b"), makeEvent("c")]);
+    const loading = () => [...container.querySelectorAll("img")].map((img) => img.getAttribute("loading"));
+    expect(loading()).toEqual(["lazy", "lazy", "lazy"]);
+    act(() => comesNear());
+    expect(loading()).toEqual(["eager", "eager", "eager"]);
+  });
+
+  it("tells the stylesheet how many cards the row has, which sets how far it slides", () => {
+    renderRail([makeEvent("a"), makeEvent("b"), makeEvent("c")]);
+    expect(screen.getByRole("region", { name: "Featured" }).style.getPropertyValue("--cards")).toBe("3");
+  });
+
   it("draws a placeholder instead of an image for an event with no photos", () => {
     const { container } = renderRail([makeEvent("a", { photos: [] })]);
     expect(container.querySelector("img")).toBeNull();
-    expect(screen.getByRole("link")).toHaveAttribute("href", "/events/a");
+    expect(within(screen.getByRole("list")).getByRole("link")).toHaveAttribute("href", "/events/a");
   });
 });

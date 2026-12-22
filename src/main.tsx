@@ -4,14 +4,31 @@ import { BrowserRouter } from "react-router";
 import "@/index.css";
 import App from "@/App";
 import { observeWebVitals } from "@/lib/analytics";
+import { splashIsDue } from "@/lib/splash";
+import { preloadPage } from "@/pages";
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </StrictMode>
-);
+/** A connection slower than this gets to see the spinner. */
+const SPINNER_AFTER_MS = 1000;
+
+const root = createRoot(document.getElementById("root")!);
+const start = () =>
+  root.render(
+    <StrictMode>
+      <BrowserRouter>
+        <App />
+      </BrowserRouter>
+    </StrictMode>,
+  );
+
+if (splashIsDue()) {
+  // The opening stamp covers the loading, so there's nothing to wait for
+  start();
+} else {
+  // The page's own code first, then draw it in one go: a spinner that has
+  // appeared stays up for 300 ms, also when the page is there sooner.
+  const tooSlow = new Promise((done) => setTimeout(done, SPINNER_AFTER_MS));
+  Promise.race([preloadPage(window.location.pathname), tooSlow]).then(start, start);
+}
 
 // Track Core Web Vitals (LCP, CLS, FCP) locally
 observeWebVitals();

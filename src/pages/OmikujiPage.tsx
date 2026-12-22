@@ -78,13 +78,13 @@ function Slip({ fortune }: { fortune: Fortune }) {
     >
       <header className="flex items-start justify-between gap-4 border-b border-[#2a2420]/20 pb-5">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-[#7a5c3e]">
-            <span lang="ja" className="font-brush text-sm normal-case tracking-normal">{fortune.numberKanji}</span> · Slip no. {fortune.number}
+          <p className="text-sm text-[#5a4632]">
+            <span lang="ja" className="font-brush text-base">{fortune.numberKanji}</span> Slip no. {fortune.number}
           </p>
           <h2 id="slip-rank" className="mt-1">
             <span lang="ja" className="block font-brush text-7xl leading-none text-shu sm:text-8xl">{rank.kanji}</span>
-            <span className="mt-2 block font-mono text-xs uppercase tracking-[0.2em] text-[#5a4632]">
-              {rank.reading} · {rank.english}
+            <span className="mt-2 block text-[15px] font-normal text-[#5a4632]">
+              <span lang="ja-Latn" className="font-reading italic">{rank.reading}</span>, {rank.english.toLowerCase()}
             </span>
           </h2>
         </div>
@@ -105,8 +105,8 @@ function Slip({ fortune }: { fortune: Fortune }) {
                 className="max-h-[26rem] w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
               />
             </Link>
-            <figcaption className="mt-2 font-mono text-[11px] text-[#5a4632]">
-              {frame.photo.title} · {frame.event.title}
+            <figcaption className="mt-2 text-[13px] text-[#5a4632]">
+              {frame.photo.title}, {frame.event.title}
             </figcaption>
           </figure>
         )}
@@ -117,7 +117,7 @@ function Slip({ fortune }: { fortune: Fortune }) {
               <div key={topic.kanji} className="flex items-baseline gap-4 py-3">
                 <dt className="w-24 shrink-0">
                   <span lang="ja" className="block font-brush text-2xl leading-none text-[#2a2420]">{topic.kanji}</span>
-                  <span className="mt-1 block font-mono text-[10px] uppercase tracking-[0.15em] text-[#7a5c3e]">{topic.english}</span>
+                  <span className="mt-1 block text-[13px] text-[#5a4632]">{topic.english}</span>
                 </dt>
                 <dd className="font-display text-base leading-snug text-[#2a2420] sm:text-lg">{text}</dd>
               </div>
@@ -127,22 +127,21 @@ function Slip({ fortune }: { fortune: Fortune }) {
           {fortune.oshi && (
             <p className="mt-5 flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-sm border border-shu/30 bg-shu/[0.06] px-4 py-3">
               <span lang="ja" className="font-brush text-xl text-shu">{LUCKY_OSHI}</span>
-              <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#7a5c3e]">Today’s lucky oshi</span>
+              <span className="text-sm text-[#5a4632]">Today’s lucky oshi</span>
               <Link to={`/oshi/${fortune.oshi.slug}`} className="font-display text-xl font-bold text-[#2a2420] underline decoration-shu/40 underline-offset-4 hover:decoration-shu">
-                {fortune.oshi.name} &rarr;
+                {fortune.oshi.name}
               </Link>
-
             </p>
           )}
         </div>
       </div>
 
-      <footer className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#2a2420]/20 pt-4 font-mono text-[11px] text-[#7a5c3e]">
+      <footer className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#2a2420]/20 pt-4 text-[13px] text-[#5a4632]">
         <span>
           <span lang="ja" className="font-brush text-sm text-[#2a2420]">
             {reiwaYear(date.getFullYear())} {monthOf(date).kanji} {toTraditionalKanji(date.getDate())}{DAY_MARK}
           </span>{" "}
-          · one slip a day. A new one tomorrow.
+          One slip a day. A new one tomorrow.
         </span>
       </footer>
     </article>
@@ -200,14 +199,14 @@ export default function OmikujiPage() {
   };
 
   return (
-    <div className="px-4 pb-20 pt-28 sm:px-6 sm:pt-32 md:px-10" data-edge="おみくじ">
+    <div className="px-4 pb-20 pt-24 sm:px-6 sm:pt-32 md:px-10" data-edge="おみくじ">
       <div className="mx-auto max-w-[1400px]">
         <SectionHeading
           as="h1"
           jp="おみくじ"
           title="Today’s fortune"
           meta={
-            <p className="mt-2 max-w-xl text-[13px] leading-6 tracking-wide text-muted">
+            <p className="mt-2 max-w-[62ch] text-[15px] leading-6 text-muted">
               One slip a day, as at a shrine. Shake the box: the slip tells your luck for wishes, seats and your oshi,
               and comes with a photo and today’s lucky member.
             </p>
@@ -222,14 +221,14 @@ export default function OmikujiPage() {
                 <button
                   type="button"
                   onClick={share}
-                  className="rounded-full border border-bloom/40 bg-bloom/[0.06] px-5 py-2.5 font-mono text-xs text-ink transition-colors hover:border-bloom/70 hover:bg-bloom/10"
+                  className="btn-line"
                 >
                   Share my fortune
                 </button>
-                <Link to="/frames" className="rounded-full border border-hairline px-5 py-2.5 font-mono text-xs text-muted transition-colors hover:border-bloom/40 hover:text-ink">
+                <Link to="/frames" className="btn-line">
                   See every frame
                 </Link>
-                {shared && <p className="w-full text-center font-mono text-[11px] text-muted" role="status">{shared}</p>}
+                {shared && <p className="w-full text-center text-sm text-muted" role="status">{shared}</p>}
               </div>
             </>
           ) : (
@@ -239,11 +238,11 @@ export default function OmikujiPage() {
                 type="button"
                 onClick={draw}
                 disabled={phase !== "box"}
-                className="rounded-full bg-shu px-8 py-3 font-mono text-sm font-semibold tracking-wider text-washi shadow-[0_8px_30px_rgba(184,57,43,0.35)] transition-transform hover:scale-[1.03] active:scale-95 disabled:opacity-70"
+                className="min-h-12 rounded-[3px] bg-shu px-8 text-base font-semibold text-washi shadow-[0_8px_30px_rgba(184,57,43,0.35)] transition-[filter] hover:brightness-110 disabled:opacity-70"
               >
                 {phase === "box" ? "Shake the box" : phase === "shaking" ? "Shaking…" : "Here it comes…"}
               </button>
-              <p className="font-mono text-[11px] text-muted">One slip a day. It stays the same until midnight (WIB).</p>
+              <p className="text-sm text-muted">One slip a day. It stays the same until midnight (WIB).</p>
             </div>
           )}
         </div>

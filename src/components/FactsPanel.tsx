@@ -1,34 +1,22 @@
+import { Fragment } from "react";
 import type { Event } from "@/lib/types";
 
-/**
- * A bordered grid of event metadata: location, date, frames, gear.
- */
+/** Where and when an event was, and the camera. */
 export function FactsPanel({ event }: { event: Event }) {
   const facts = [
-    { label: "Location", value: event.location },
-    { label: "Date",     value: event.date },
-    { label: "Frames",   value: `${event.photos.length} photographs` },
-    { label: "Shot on",  value: event.gear },
+    { label: "Where", value: event.location },
+    { label: "When", value: event.date },
+    { label: "Shot on", value: event.gear },
   ].filter((f) => f.value);
 
-  const cols = 2;
-  const lastRowStart = Math.floor((facts.length - 1) / cols) * cols;
-
   return (
-    <div className="grid max-w-sm grid-cols-2 border border-hairline lg:max-w-none">
-      {facts.map(({ label, value }, i) => (
-        <div
-          key={label}
-          className={`space-y-1 px-4 py-3.5 ${
-            i < lastRowStart ? "border-b border-hairline" : ""
-          } ${i % cols < cols - 1 && i < facts.length - 1 ? "border-r border-hairline" : ""}`}
-        >
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-sakura/80">
-            {label}
-          </p>
-          <p className="font-mono text-sm text-ink/80">{value}</p>
-        </div>
+    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-[15px] leading-6">
+      {facts.map(({ label, value }) => (
+        <Fragment key={label}>
+          <dt className="text-muted">{label}</dt>
+          <dd className="text-ink">{value}</dd>
+        </Fragment>
       ))}
-    </div>
+    </dl>
   );
 }

@@ -1,5 +1,6 @@
 import type { Event, Photo } from "./types";
 import { readableTitle } from "./photoTitle";
+import { todaysFrames } from "../content/todaysFrames";
 
 /**
  * Every photo on the site as one list, newest event first, for the
@@ -63,13 +64,31 @@ export function seededRandom(seed: number): () => number {
   };
 }
 
+const PICKS = new Set(todaysFrames);
+
+/** Days since 1970 for a "2026-12-04" key. */
+function dayNumber(key: string): number {
+  return Math.floor(Date.parse(key) / 86_400_000);
+}
+
 /**
  * Today's frame: the same photo for everyone all day, a new one tomorrow.
- * Portrait and landscape both qualify; photos without a size are skipped
+ * It goes through the hand-picked photos (content/todaysFrames.ts) in a fixed
+ * shuffled order, so none comes back before all the others had their day.
+ *
+ * Without any picks it falls back to the whole archive. There, portrait and landscape both qualify; photos without a size are skipped
  * only when sized ones exist, so the feature box never gets a stretched guess.
  */
 export function frameOfTheDay(frames: FrameRef[], key: string = dayKey()): FrameRef | undefined {
   if (frames.length === 0) return undefined;
+
+  const picked = frames.filter((f) => f.photo.src && PICKS.has(f.photo.src));
+  if (picked.length > 0) {
+    const random = seededRandom(hashString("todays-frame"));
+    const order = picked.map((frame) => ({ frame, at: random() })).sort((a, b) => a.at - b.at);
+    return order[dayNumber(key) % order.length].frame;
+  }
+
   const sized = frames.filter((f) => f.photo.width && f.photo.height);
   const pool = sized.length > 0 ? sized : frames;
   return pool[hashString(`frame-of-the-day:${key}`) % pool.length];

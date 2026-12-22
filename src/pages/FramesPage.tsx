@@ -1,12 +1,13 @@
-import { useMemo, useState } from "react";
-import { Link } from "react-router";
-import { getAllEvents, getGroupNames, ALL_GROUPS, toKanji } from "@/lib/data";
+import { useMemo } from "react";
+import { Link, useSearchParams } from "react-router";
+import { getAllEvents, getGroupNames, ALL_GROUPS } from "@/lib/data";
 import { dayKey, frameOfTheDay, getAllFrames, hashString, seededRandom, type FrameRef } from "@/lib/frames";
 import { useDocumentHead } from "@/lib/useDocumentHead";
+import { useGroupFilter } from "@/lib/useGroupFilter";
 import { SectionHeading } from "@/components/Tategaki";
 import { FrameGrid } from "@/components/FrameGrid";
+import { GroupFilter } from "@/components/GroupFilter";
 import { ResponsiveImg } from "@/components/ResponsiveImg";
-import { ScrollReveal } from "@/components/ScrollReveal";
 
 function shuffled(frames: FrameRef[], seed: number): FrameRef[] {
   const random = seededRandom(seed);
@@ -20,106 +21,93 @@ function shuffled(frames: FrameRef[], seed: number): FrameRef[] {
 
 /**
  * 一覧: every photo from every event on one wall, newest event first, with
- * today's frame on top. Filter by group, or shuffle the whole wall.
+ * today's frame on top. Filter by group, or shuffle the whole wall. The
+ * address remembers both, so Back returns to the same wall.
  */
 export default function FramesPage() {
   const events = getAllEvents();
+  const all = useMemo(() => getAllFrames(events), [events]);
   const groups = getGroupNames(events);
-  const total = getAllFrames(events).length;
-  const [group, setGroup] = useState(ALL_GROUPS);
-  const [shuffleSeed, setShuffleSeed] = useState<number | null>(null);
-  const today = useMemo(() => frameOfTheDay(getAllFrames(getAllEvents()), dayKey()), []);
+  const [group, setGroup] = useGroupFilter(groups);
+  const [params, setParams] = useSearchParams();
+  const shuffleSeed = Number(params.get("shuffle")) || null;
+  const today = useMemo(() => frameOfTheDay(all, dayKey()), [all]);
 
   const frames = useMemo(() => {
-    const all = getAllFrames(getAllEvents());
     const picked = group === ALL_GROUPS ? all : all.filter((f) => f.event.group === group);
     return shuffleSeed === null ? picked : shuffled(picked, shuffleSeed);
-  }, [group, shuffleSeed]);
+  }, [all, group, shuffleSeed]);
 
   const eventCount = new Set(frames.map((f) => f.event.slug)).size;
 
+  const toggleShuffle = () =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (shuffleSeed === null) next.set("shuffle", String(hashString(String(Date.now()))));
+        else next.delete("shuffle");
+        return next;
+      },
+      { replace: true },
+    );
+
   useDocumentHead({
     title: "Every frame — VinzryyySaga",
-    description: `All ${total} photos from every event on one wall: JKT48, KLP48, Quadlips and more.`,
+    description: `All ${all.length} photos from every event on one wall: JKT48, KLP48, Quadlips and more.`,
     ogImage: today?.photo.src,
   });
 
   return (
-    <div className="px-4 pb-20 pt-28 sm:px-6 sm:pt-32 md:px-10" data-edge="一覧">
+    <div className="px-4 pb-20 pt-24 sm:px-6 sm:pt-32 md:px-10" data-edge="一覧">
       <div className="mx-auto max-w-[1400px]">
-        <ScrollReveal>
-          <SectionHeading
-            as="h1"
-            jp="一覧"
-            title="Every frame"
-            meta={
-              <p className="mt-2 font-jp text-[13px] tracking-wider text-muted" aria-live="polite">
-                <span className="text-gold/80" lang="ja">{toKanji(frames.length)}</span> frames from{" "}
-                <span className="text-gold/80" lang="ja">{toKanji(eventCount)}</span> events
-              </p>
-            }
-          />
-        </ScrollReveal>
+        <SectionHeading
+          as="h1"
+          jp="一覧"
+          title="Every frame"
+          meta={
+            <p className="mt-2 text-[15px] leading-6 text-muted" aria-live="polite">
+              {frames.length} {frames.length === 1 ? "photo" : "photos"} from {eventCount} {eventCount === 1 ? "event" : "events"}
+            </p>
+          }
+        />
 
         {/* Today's frame */}
         {today && (
-          <ScrollReveal>
-            <Link
-              to={`/events/${today.event.slug}?photo=${today.index + 1}`}
-              className="group mt-8 flex items-center gap-4 rounded-xl border border-hairline/70 bg-card/40 p-3 pr-5 transition-colors hover:border-bloom/30 sm:gap-5"
-            >
-              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg sm:h-24 sm:w-24">
-                <ResponsiveImg src={today.photo.src} alt="" sizes="96px" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-sakura/70">
-                  <span lang="ja" className="font-brush normal-case tracking-normal text-gold/80">今日の一枚</span> · today’s frame
-                </p>
-                <p className="mt-1 truncate font-display text-lg font-bold text-ink">{today.photo.title}</p>
-                <p className="truncate font-mono text-xs text-muted">{today.event.title}</p>
-              </div>
-              <span className="hidden font-mono text-xs text-bloom transition-transform group-hover:translate-x-1 sm:block" aria-hidden="true">
-                Open &rarr;
+          <Link
+            to={`/events/${today.event.slug}?photo=${today.index + 1}`}
+            className="group mt-6 flex max-w-xl items-center gap-4 rounded-[3px] bg-card p-2.5 pr-5 transition-colors duration-200 hover:bg-hairline sm:mt-8"
+          >
+            <span className="block h-20 w-20 shrink-0 overflow-hidden rounded-[2px] sm:h-24 sm:w-24">
+              <ResponsiveImg src={today.photo.src} alt="" sizes="200px" className="h-full w-full object-cover object-[50%_25%]" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm text-sakura/90">
+                <span lang="ja" className="font-brush text-gold">今日の一枚</span> Today’s frame
               </span>
-            </Link>
-          </ScrollReveal>
+              <span className="mt-0.5 block truncate font-display text-lg font-bold text-ink decoration-bloom underline-offset-4 group-hover:underline">{today.photo.title}</span>
+              <span className="block truncate text-sm text-muted">{today.event.title}</span>
+            </span>
+          </Link>
         )}
 
-        {/* Filters */}
-        <div className="mt-8 mb-6 flex flex-wrap items-center gap-2" role="group" aria-label="Filter frames by group">
-          {groups.map((g) => {
-            const active = g === group;
-            return (
-              <button
-                key={g}
-                type="button"
-                onClick={() => setGroup(g)}
-                aria-pressed={active}
-                className={`rounded-full border px-4 py-2 font-mono text-xs uppercase tracking-[0.15em] transition-colors duration-300 ${
-                  active ? "border-bloom/50 bg-bloom/10 text-bloom" : "border-hairline text-muted hover:border-bloom/30 hover:text-ink"
-                }`}
-              >
-                {g}
-              </button>
-            );
-          })}
-          <button
-            type="button"
-            onClick={() => setShuffleSeed(shuffleSeed === null ? hashString(String(Date.now())) : null)}
-            aria-pressed={shuffleSeed !== null}
-            className={`ml-auto rounded-full border px-4 py-2 font-mono text-xs uppercase tracking-[0.15em] transition-colors duration-300 ${
-              shuffleSeed !== null ? "border-gold/50 bg-gold/10 text-gold" : "border-hairline text-muted hover:border-gold/30 hover:text-ink"
-            }`}
+        <div className="mb-5 mt-6 sm:mt-8">
+          <GroupFilter
+            groups={groups}
+            active={group}
+            onChange={setGroup}
+            count={(g) => (g === ALL_GROUPS ? all.length : all.filter((f) => f.event.group === g).length)}
+            label="Filter photos by group"
           >
-            {shuffleSeed !== null ? "Newest first" : "Shuffle"}
-          </button>
+            <button type="button" onClick={toggleShuffle} aria-pressed={shuffleSeed !== null} className="btn-line md:ml-auto">
+              <svg className="h-4 w-4 text-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+              </svg>
+              Shuffle
+            </button>
+          </GroupFilter>
         </div>
 
-        {frames.length > 0 ? (
-          <FrameGrid frames={frames} />
-        ) : (
-          <p className="py-16 text-center font-mono text-sm text-faint">No frames in this group yet.</p>
-        )}
+        <FrameGrid frames={frames} />
       </div>
     </div>
   );

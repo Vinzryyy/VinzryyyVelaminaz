@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
+import { Link } from "react-router";
 import type { Photo, SequenceDisplay } from "@/lib/types";
-import { toKanji } from "@/lib/data";
+import { justifiedRows, photoShape } from "@/lib/justified";
+import { memberSlug, namesInTitle } from "@/lib/members";
+import { useByWidth } from "@/lib/useByWidth";
 import { PhotoFrame } from "./PhotoFrame";
 import { ResponsiveImg } from "./ResponsiveImg";
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /* ── Sequence detection ──────────────────────────────────────────
  *
@@ -25,150 +23,108 @@ function sequenceKey(photo: Photo): string | null {
   return m ? photo.title.slice(0, m.index!).trim() : null;
 }
 
-/* ── Segment types ───────────────────────────────────────────────
+/* ── Segments ────────────────────────────────────────────────────
  *
- * The photo list is split into segments:
- *   "grid"      — normal grid rows (triple / breather / double)
- *   "sequence"  — a group rendered as filmstrip / stack / slideshow / collage
+ * The photo list, in its own order, split into:
+ *   "rows"      — photos in rows; with a label when they belong together
+ *   the others  — a sequence the admin gave its own display
  * ──────────────────────────────────────────────────────────────── */
 
 type IndexedPhoto = { photo: Photo; globalIdx: number };
 
-type Segment =
-  | { type: "grid"; photos: IndexedPhoto[] }
-  | { type: "sequence"; display: SequenceDisplay; label: string; photos: IndexedPhoto[] };
+interface Segment {
+  display: "rows" | SequenceDisplay;
+  label?: string;
+  photos: IndexedPhoto[];
+}
 
-function buildSegments(photos: Photo[]): Segment[] {
+function buildSegments(photos: Photo[], grouped: boolean): Segment[] {
+  const all = photos.map((photo, globalIdx) => ({ photo, globalIdx }));
+  if (!grouped) return [{ display: "rows", photos: all }];
+
   const segments: Segment[] = [];
   let i = 0;
-
-  const pushGrid = (item: IndexedPhoto) => {
+  while (i < all.length) {
+    const key = sequenceKey(all[i].photo);
+    let end = i + 1;
+    while (key && end < all.length && sequenceKey(all[end].photo) === key) end++;
+    const run = all.slice(i, end);
     const last = segments[segments.length - 1];
-    if (last?.type === "grid") last.photos.push(item);
-    else segments.push({ type: "grid", photos: [item] });
-  };
-
-  while (i < photos.length) {
-    const key = sequenceKey(photos[i]);
-
-    if (key) {
-      const strip: IndexedPhoto[] = [];
-      while (i < photos.length && sequenceKey(photos[i]) === key) {
-        strip.push({ photo: photos[i], globalIdx: i });
-        i++;
-      }
-      if (strip.length >= 2) {
-        const display = strip[0].photo.sequenceDisplay ?? "filmstrip";
-        segments.push({ type: "sequence", display, label: key, photos: strip });
-      } else {
-        pushGrid(strip[0]);
-      }
-    } else {
-      pushGrid({ photo: photos[i], globalIdx: i });
-      i++;
-    }
+    if (key && run.length >= 2) segments.push({ display: run[0].photo.sequenceDisplay ?? "rows", label: key, photos: run });
+    else if (last && !last.label) last.photos.push(...run);
+    else segments.push({ display: "rows", photos: run });
+    i = end;
   }
-
   return segments;
 }
 
-/* ── Row-planning logic (for grid segments) ────────────────────── */
-
-type RowType = "triple" | "breather" | "double";
-interface PlannedRow { type: RowType; count: number; }
-
-function planRows(totalPhotos: number): PlannedRow[] {
-  const rows: PlannedRow[] = [];
-  let remaining = totalPhotos;
-  let rowNum = 0;
-
-  while (remaining > 0) {
-    if (remaining <= 2) {
-      rows.push(remaining === 1 ? { type: "breather", count: 1 } : { type: "double", count: 2 });
-      remaining = 0;
-    } else if (rowNum > 0 && rowNum % 4 === 3 && remaining > 3) {
-      rows.push({ type: "breather", count: 1 });
-      remaining -= 1;
-    } else {
-      rows.push({ type: "triple", count: 3 });
-      remaining -= 3;
-    }
-    rowNum++;
-  }
-
-  return rows;
+/** Camera settings, for the second line under a photo's name. */
+function cameraLine(photo: Photo): string {
+  return [photo.lens, photo.aperture, photo.shutter, photo.iso != null ? `ISO ${photo.iso}` : null].filter(Boolean).join(", ");
 }
 
-const ASPECT: Record<RowType, string> = {
-  triple:   "aspect-[4/3] sm:aspect-[3/2]",
-  double:   "aspect-[4/3] sm:aspect-[3/2]",
-  breather: "aspect-video sm:aspect-[21/9]",
-};
+/* ── Rows ────────────────────────────────────────────────────────── */
 
-const GRID_CLS: Record<RowType, string> = {
-  triple:   "grid-cols-1 sm:grid-cols-3",
-  double:   "grid-cols-1 sm:grid-cols-2",
-  breather: "grid-cols-1",
-};
+/** Width ÷ height to aim for: about two landscape photos in a row on phones, three or four on laptops. */
+const rowShape = (width: number) => (width >= 1024 ? 5.2 : width >= 640 ? 3.6 : 2.4);
+/** Every fourth row: one landscape photo on phones, two on laptops. */
+const bigRowShape = (width: number) => (width >= 1024 ? 3 : 1.6);
 
-/* Width each cell's photo is drawn at (the grid stops growing at 1400px). */
-const SIZES: Record<RowType, string> = {
-  triple:   "(min-width: 1480px) 464px, (min-width: 640px) 33vw, 100vw",
-  double:   "(min-width: 1480px) 698px, (min-width: 640px) 50vw, 100vw",
-  breather: "(min-width: 1480px) 1400px, 100vw",
-};
-
-/* ── Grid rows renderer ──────────────────────────────────────────── */
-
-function GridRows({
-  items,
-  onOpen,
-}: {
-  items: IndexedPhoto[];
-  onOpen: (index: number) => void;
-}) {
-  const planned = planRows(items.length);
-  // Where each row starts in `items`: the total of the rows before it
-  const starts = planned.map((_, ri) => planned.slice(0, ri).reduce((n, row) => n + row.count, 0));
+/** Whole photos in rows that fill the width, in the event's own order. */
+function PhotoRows({ items, onOpen }: { items: IndexedPhoto[]; onOpen: (index: number) => void }) {
+  const full = useByWidth(rowShape);
+  const big = useByWidth(bigRowShape);
+  const rows = useMemo(() => justifiedRows(items.map(({ photo }) => photoShape(photo)), full, big), [items, full, big]);
 
   return (
-    <>
-      {planned.map((row, ri) => {
-        const slice = items.slice(starts[ri], starts[ri] + row.count);
-        return (
-          <div key={ri} className={`grid gap-1 ${GRID_CLS[row.type]} gsap-photo-row`}>
-            {slice.map(({ photo, globalIdx }) => (
-              <div key={globalIdx}>
-                <PhotoFrame
-                  photo={photo}
-                  index={globalIdx}
-                  aspectClass={ASPECT[row.type]}
-                  sizes={SIZES[row.type]}
-                  onClick={() => onOpen(globalIdx)}
-                />
-              </div>
-            ))}
-          </div>
-        );
-      })}
-    </>
+    <div className="space-y-1 sm:space-y-1.5">
+      {rows.map((row) => (
+        // No taller than the screen: a single portrait photo doesn't fill a laptop's width
+        <div key={row.start} className="mx-auto flex gap-1 sm:gap-1.5" style={{ maxWidth: `calc(${row.shape} * min(84svh, 46rem))` }}>
+          {items.slice(row.start, row.end).map(({ photo, globalIdx }) => {
+            const share = photoShape(photo) / row.shape;
+            return (
+              <PhotoFrame
+                key={globalIdx}
+                photo={photo}
+                index={globalIdx}
+                detail={cameraLine(photo)}
+                onOpen={onOpen}
+                sizes={`(min-width: 1480px) ${Math.round(share * 1400)}px, ${Math.ceil(share * 100)}vw`}
+                style={{ flex: `${photoShape(photo)} 1 0%` }}
+              />
+            );
+          })}
+        </div>
+      ))}
+    </div>
   );
 }
 
 /* ── Sequence label ──────────────────────────────────────────────── */
 
+/** "Cole, 4 photos". A member's name leads to every photo of them. */
 function SequenceLabel({ label, count }: { label: string; count: number }) {
+  const isMember = namesInTitle(label)[0] === label;
   return (
-    <div className="flex items-center gap-3 px-1">
-      <span className="font-jp text-xs text-gold/50" lang="ja" aria-hidden="true">連</span>
-      <span className="font-display text-sm font-semibold text-ink/70">{label}</span>
-      <div className="h-px flex-1 bg-hairline" />
-      <span className="font-mono text-[11px] text-faint">{count} frames</span>
+    <div className="flex items-baseline gap-3">
+      <h3 className="font-display text-lg font-semibold text-ink">
+        {isMember ? (
+          <Link to={`/oshi/${memberSlug(label)}`} className="underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-bloom">
+            {label}
+          </Link>
+        ) : (
+          label
+        )}
+      </h3>
+      <span className="text-sm text-muted">{count} photos</span>
     </div>
   );
 }
 
-/* ── 1. Stack — best shot with "1/6" badge ───────────────────────── */
+/* ── Stack — best shot with "1/6" badge ──────────────────────────── */
+
+const THIRD = "(min-width: 1480px) 464px, (min-width: 640px) 33vw, 100vw";
 
 function StackView({
   items,
@@ -181,25 +137,17 @@ function StackView({
 }) {
   const best = items[0];
   return (
-    <div className="gsap-photo-row space-y-2 py-3">
+    <div className="space-y-3">
       <SequenceLabel label={label} count={items.length} />
       <div className="grid gap-1 grid-cols-1 sm:grid-cols-3">
         <div className="relative">
-          <PhotoFrame
-            photo={best.photo}
-            index={best.globalIdx}
-            aspectClass="aspect-[4/3] sm:aspect-[3/2]"
-            sizes={SIZES.triple}
-            onClick={() => onOpen(best.globalIdx)}
-          />
+          <PhotoFrame photo={best.photo} index={best.globalIdx} crop="aspect-[4/3] sm:aspect-[3/2]" sizes={THIRD} onOpen={onOpen} />
           {/* Stack badge */}
-          <div className="absolute left-2.5 bottom-2.5 z-10 flex items-center gap-1.5 rounded-full border border-white/20 bg-sumi/80 px-2.5 py-1 backdrop-blur-sm">
-            <svg className="h-3 w-3 text-ink/60" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <div className="pointer-events-none absolute left-2.5 bottom-2.5 z-10 flex items-center gap-1.5 rounded-full border border-white/20 bg-sumi/85 px-2.5 py-1">
+            <svg className="h-3 w-3 text-ink/80" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
             </svg>
-            <span className="font-mono text-[11px] font-semibold text-ink/80">
-              1/{items.length}
-            </span>
+            <span className="font-mono text-xs font-semibold text-ink">1/{items.length}</span>
           </div>
         </div>
       </div>
@@ -207,15 +155,9 @@ function StackView({
   );
 }
 
-/* ── 2. Filmstrip — horizontal scroll ────────────────────────────── */
+/* ── Filmstrip — one row that swipes sideways ────────────────────── */
 
-// Frames are 224/256/288px wide and portrait (3:4). A landscape photo (or one
-// of unknown shape) fills the frame's height, so it's drawn twice as wide.
-const FILMSTRIP_SIZES = {
-  portrait:  "(min-width: 768px) 288px, (min-width: 640px) 256px, 224px",
-  landscape: "(min-width: 768px) 576px, (min-width: 640px) 512px, 448px",
-};
-
+/** Whole photos at one height. A strip shorter than the page grows to fill it. */
 function FilmstripView({
   items,
   label,
@@ -226,26 +168,29 @@ function FilmstripView({
   onOpen: (index: number) => void;
 }) {
   return (
-    <div className="gsap-photo-row space-y-2 py-3">
+    <div className="space-y-3">
       <SequenceLabel label={label} count={items.length} />
-      <div className="filmstrip -mx-4 flex gap-1 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 md:-mx-10 md:px-10">
-        {items.map(({ photo, globalIdx }) => (
-          <div key={globalIdx} className="w-56 flex-none sm:w-64 md:w-72">
+      <div className="filmstrip photo-strip -mx-4 flex scroll-px-4 gap-1 overflow-x-auto px-4 pb-2 [--strip:14rem] sm:-mx-6 sm:scroll-px-6 sm:gap-1.5 sm:px-6 sm:[--strip:19rem] md:-mx-10 md:scroll-px-10 md:px-10">
+        {items.map(({ photo, globalIdx }) => {
+          const shape = photoShape(photo);
+          return (
             <PhotoFrame
+              key={globalIdx}
               photo={photo}
               index={globalIdx}
-              aspectClass="aspect-[3/4]"
-              sizes={photo.width && photo.height && photo.width < photo.height ? FILMSTRIP_SIZES.portrait : FILMSTRIP_SIZES.landscape}
-              onClick={() => onOpen(globalIdx)}
+              detail={cameraLine(photo)}
+              onOpen={onOpen}
+              sizes={`(min-width: 640px) ${Math.round(shape * 304)}px, ${Math.round(shape * 224)}px`}
+              style={{ flex: `${shape} 0 calc(${shape} * var(--strip))`, maxWidth: `calc(${shape} * var(--strip) * 1.6)` }}
             />
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
 }
 
-/* ── 3. Auto-slideshow — crossfading single cell ─────────────────── */
+/* ── Slideshow — crossfading single cell ─────────────────────────── */
 
 function SlideshowView({
   items,
@@ -271,7 +216,7 @@ function SlideshowView({
   const cur = items[current];
 
   return (
-    <div className="gsap-photo-row space-y-2 py-3">
+    <div className="space-y-3">
       <SequenceLabel label={label} count={items.length} />
       <div className="grid gap-1 grid-cols-1 sm:grid-cols-3">
         <button
@@ -288,7 +233,7 @@ function SlideshowView({
                 alt={photo.title}
                 decoding="async"
                 loading="lazy"
-                sizes={SIZES.triple}
+                sizes={THIRD}
                 className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-[1500ms] ease-in-out ${
                   idx === current ? "opacity-100" : "opacity-0"
                 }`}
@@ -296,14 +241,9 @@ function SlideshowView({
             )
           ))}
 
-          {/* Kanji frame number */}
-          <span className="absolute left-2.5 top-2.5 z-10 font-jp text-xs text-gold/60" aria-hidden="true" lang="ja">
-            {toKanji(cur.globalIdx + 1)}
-          </span>
-
           {/* Counter + progress dots */}
           <div className="absolute bottom-2.5 left-2.5 z-10 flex items-center gap-2">
-            <span className="rounded-full border border-white/20 bg-sumi/80 px-2.5 py-1 font-mono text-[11px] font-semibold text-ink/80 backdrop-blur-sm">
+            <span className="rounded-full border border-white/20 bg-sumi/85 px-2.5 py-1 font-mono text-xs font-semibold text-ink/80">
               {current + 1}/{items.length}
             </span>
             <div className="flex gap-1">
@@ -328,7 +268,7 @@ function SlideshowView({
   );
 }
 
-/* ── 4. Collage — mosaic of up to 6 shots ────────────────────────── */
+/* ── Collage — mosaic of up to 6 shots ───────────────────────────── */
 
 function CollageView({
   items,
@@ -345,7 +285,7 @@ function CollageView({
   const overflow = items.length > 5 ? items.length - 5 : 0;
 
   return (
-    <div className="gsap-photo-row space-y-2 py-3">
+    <div className="space-y-3">
       <SequenceLabel label={label} count={items.length} />
       <div className="grid gap-1 grid-cols-2 sm:grid-cols-4 sm:grid-rows-2" style={{ gridAutoRows: "1fr" }}>
         {/* Hero — spans 2 cols and 2 rows */}
@@ -353,9 +293,9 @@ function CollageView({
           <PhotoFrame
             photo={hero.photo}
             index={hero.globalIdx}
-            aspectClass="aspect-square"
+            crop="aspect-square"
             sizes="(min-width: 1480px) 1050px, (min-width: 640px) 75vw, 150vw"
-            onClick={() => onOpen(hero.globalIdx)}
+            onOpen={onOpen}
           />
         </div>
 
@@ -365,9 +305,9 @@ function CollageView({
             <PhotoFrame
               photo={photo}
               index={globalIdx}
-              aspectClass="aspect-square"
+              crop="aspect-square"
               sizes="(min-width: 1480px) 520px, (min-width: 640px) 38vw, 75vw"
-              onClick={() => onOpen(globalIdx)}
+              onOpen={onOpen}
             />
             {/* Overflow badge on last visible tile */}
             {idx === rest.length - 1 && overflow > 0 && (
@@ -386,59 +326,43 @@ function CollageView({
 
 /* ── Main PhotoGrid ──────────────────────────────────────────────── */
 
+/**
+ * An event's photos, whole and in the event's own order, which is also the
+ * order the viewer pages through. Runs of the same name ("Cole I", "Cole II")
+ * get a label unless `grouped` is off.
+ */
 export function PhotoGrid({
   photos,
   onOpen,
+  grouped = true,
 }: {
   photos: Photo[];
   onOpen: (index: number) => void;
+  grouped?: boolean;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-
-  const segments = useMemo(() => buildSegments(photos), [photos]);
-
-  useGSAP(
-    () => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-      const rows = gsap.utils.toArray<HTMLElement>(".gsap-photo-row", ref.current!);
-      if (rows.length === 0) return;
-
-      gsap.set(rows, { autoAlpha: 0, y: 30 });
-
-      ScrollTrigger.batch(rows, {
-        onEnter: (batch) => {
-          gsap.to(batch, {
-            autoAlpha: 1,
-            y: 0,
-            duration: 0.6,
-            ease: "back.out(1.4)",
-            stagger: 0.08,
-          });
-        },
-        start: "top 92%",
-      });
-    },
-    { scope: ref, dependencies: [photos] },
-  );
+  const segments = useMemo(() => buildSegments(photos, grouped), [photos, grouped]);
 
   return (
-    <div ref={ref} className="space-y-1">
-      {segments.map((seg, si) => {
-        if (seg.type === "grid") {
-          return <GridRows key={si} items={seg.photos} onOpen={onOpen} />;
-        }
-
-        switch (seg.display) {
+    <div className="space-y-10">
+      {segments.map(({ display, label, photos: items }) => {
+        const key = items[0]?.globalIdx ?? 0;
+        if (!label) return <PhotoRows key={key} items={items} onOpen={onOpen} />;
+        switch (display) {
           case "stack":
-            return <StackView key={si} items={seg.photos} label={seg.label} onOpen={onOpen} />;
+            return <StackView key={key} items={items} label={label} onOpen={onOpen} />;
           case "slideshow":
-            return <SlideshowView key={si} items={seg.photos} label={seg.label} onOpen={onOpen} />;
+            return <SlideshowView key={key} items={items} label={label} onOpen={onOpen} />;
           case "collage":
-            return <CollageView key={si} items={seg.photos} label={seg.label} onOpen={onOpen} />;
+            return <CollageView key={key} items={items} label={label} onOpen={onOpen} />;
           case "filmstrip":
+            return <FilmstripView key={key} items={items} label={label} onOpen={onOpen} />;
           default:
-            return <FilmstripView key={si} items={seg.photos} label={seg.label} onOpen={onOpen} />;
+            return (
+              <div key={key} className="space-y-3">
+                <SequenceLabel label={label} count={items.length} />
+                <PhotoRows items={items} onOpen={onOpen} />
+              </div>
+            );
         }
       })}
     </div>

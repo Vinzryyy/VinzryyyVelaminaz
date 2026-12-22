@@ -67,9 +67,9 @@ export function EdgeLabel() {
     >
       <div key={label} className="flex flex-col items-center gap-3 animate-fade-up">
         <span className="h-10 w-px bg-gradient-to-b from-transparent to-gold/40" />
-        <span lang="ja" className="tate-brush font-brush text-lg text-gold/70">{label}</span>
+        <span lang="ja" className="tate-brush font-brush text-lg text-gold/85">{label}</span>
         {g && (
-          <span className="tate font-mono text-[10px] uppercase tracking-[0.3em] text-muted/80">{g.reading}</span>
+          <span lang="ja-Latn" className="font-reading text-[13px] italic text-muted [writing-mode:vertical-rl]">{g.reading}</span>
         )}
         <span className="h-10 w-px bg-gradient-to-b from-gold/40 to-transparent" />
       </div>
