@@ -1,6 +1,6 @@
 # VinzryyySaga
 
-A photo archive for idol events: 833 photos from 20 JKT48, KLP48, AKB48 and Quadlips events, with a page for every event and every member.
+A photo archive for idol events: 866 photos from 21 JKT48, KLP48, AKB48 and Quadlips events, with a page for every event and every member.
 
 **Live site:** https://vinzryyy-velaminaz.vercel.app
 

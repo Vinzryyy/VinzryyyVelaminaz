@@ -4,6 +4,15 @@
  * the order doesn't matter, the site shuffles them (see frameOfTheDay).
  */
 export const todaysFrames: string[] = [
+  // klp48-tasek-central-hello-2027
+  "/gallery/klp48-tasek-central-hello-2027/06.webp",
+  "/gallery/klp48-tasek-central-hello-2027/09.webp",
+  "/gallery/klp48-tasek-central-hello-2027/11.webp",
+  "/gallery/klp48-tasek-central-hello-2027/17.webp",
+  "/gallery/klp48-tasek-central-hello-2027/22.webp",
+  "/gallery/klp48-tasek-central-hello-2027/26.webp",
+  "/gallery/klp48-tasek-central-hello-2027/28.webp",
+  "/gallery/klp48-tasek-central-hello-2027/32.webp",
   // jkt48-sctv-awards-2026
   "/gallery/jkt48-sctv-awards-2026/01.webp",
   // jkt48-akb48-meet-and-greet-festival
