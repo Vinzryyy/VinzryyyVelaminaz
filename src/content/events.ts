@@ -2,6 +2,252 @@ import type { Event } from "@/lib/types";
 
 export const events: Event[] = [
   {
+    "slug": "klp48-tasek-central-hello-2027",
+    "title": "Tasek Central Hello 2027",
+    "group": "KLP48",
+    "tateText": "第十八巻 · 舞台",
+    "location": "Tasek Central, Johor Bahru",
+    "date": "31 December 2026",
+    "gear": "Canon EOS R8",
+    "subtitle": "KLP48 on New Year’s Eve in Johor Bahru: balloons, confetti, and a very tall tree.",
+    "description": "The last night of 2026 with KLP48 at Tasek Central, Johor Bahru. Khalies, Maia, Tara, Shuzhen, Alice, and Hana in plaid under the Christmas tree, counting down to 2027 — thirty-three frames.",
+    "featured": false,
+    "photos": [
+      {
+        "title": "Under the Tree",
+        "story": "Pointing out over the crowd under the Tasek Central tree.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/01.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Arms Up",
+        "story": "The whole stage from above, between two golden reindeer.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/02.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "One Diagonal",
+        "story": "Six in a line across the purple light.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/03.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Hands In",
+        "story": "A circle, and every hand in the air.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/04.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Backs to Us",
+        "story": "Six plaid uniforms, seen from behind.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/05.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Khalies (1)",
+        "story": "Looking up, hand at her chin.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/06.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Khalies (2)",
+        "story": "Clapping along with a balloon in her arms.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/07.webp",
+        "width": 1280,
+        "height": 1920
+      },
+      {
+        "title": "Khalies (3)",
+        "story": "On stage during the talk, over the heads of the crowd.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/08.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Khalies (4)",
+        "story": "A peace sign on its side and a red balloon.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/09.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Khalies (5)",
+        "story": "Half in red light, fingers by her eye.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/10.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Khalies (6)",
+        "story": "Red balloon balanced on her head.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/11.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Khalies (7)",
+        "story": "Pointing straight down the lens.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/12.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Khalies (8)",
+        "story": "Peace sign over the top of the balloon.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/13.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Khalies (9)",
+        "story": "Green light on one side, Christmas lights on the other.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/14.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Khalies (10)",
+        "story": "A quiet look over a pale balloon.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/15.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Khalies (11)",
+        "story": "The ribbon, from behind, as the year runs out.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/16.webp",
+        "width": 1280,
+        "height": 1920
+      },
+      {
+        "title": "Maia (1)",
+        "story": "Green light, hair in one hand, mic in the other.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/17.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Maia (2)",
+        "story": "Same pose, now in violet.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/18.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Maia (3)",
+        "story": "Fist up, mid-sentence.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/19.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Maia (4)",
+        "story": "Looking off into the green light.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/20.webp",
+        "width": 1280,
+        "height": 1920
+      },
+      {
+        "title": "Maia (5)",
+        "story": "More balloons than she can hold.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/21.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Tara (1)",
+        "story": "Calling out to the back row.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/22.webp",
+        "width": 1280,
+        "height": 1920
+      },
+      {
+        "title": "Tara (2)",
+        "story": "Eyes closed, holding the note.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/23.webp",
+        "width": 1280,
+        "height": 1920
+      },
+      {
+        "title": "Tara (3)",
+        "story": "A wave off stage, grey hoodie on.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/24.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Shuzhen (1)",
+        "story": "The biggest smile of the night.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/25.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Shuzhen (2)",
+        "story": "Reaching out to the crowd.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/26.webp",
+        "width": 1280,
+        "height": 1920
+      },
+      {
+        "title": "Alice (1)",
+        "story": "Singing under the Tasek Central sign.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/27.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Alice (2)",
+        "story": "Laughing in front of the tree.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/28.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Alice (3)",
+        "story": "Mid-dance, one arm up.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/29.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Hana (1)",
+        "story": "Confetti everywhere.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/30.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Hana (2)",
+        "story": "Surprised by her own balloon.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/31.webp",
+        "width": 1920,
+        "height": 1280
+      },
+      {
+        "title": "Hana (3)",
+        "story": "A glance back at the crowd.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/32.webp",
+        "width": 1280,
+        "height": 1920
+      },
+      {
+        "title": "Half a Heart",
+        "story": "A thumbs up for the half heart from the crowd.",
+        "src": "/gallery/klp48-tasek-central-hello-2027/33.webp",
+        "width": 1920,
+        "height": 1280
+      }
+    ],
+    "cover": "/gallery/klp48-tasek-central-hello-2027/01.webp"
+  },
+  {
     "slug": "jkt48-sctv-awards-2026",
     "title": "SCTV Awards 2026",
     "group": "JKT48",
