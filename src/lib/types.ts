@@ -29,6 +29,7 @@ export interface Event {
   description: string;  // full story on the event page
   featured: boolean;    // shown in the Featured row on home
   cover?: string;       // card image; falls back to first photo
+  coverFocus?: string;  // CSS object-position: what stays in view when the event page crops a landscape cover
   layout?: EventLayout;              // event page layout style (default: classic)
   groupedInLayout?: boolean;         // also show grouped photos in the main layout grid
   disableGrouping?: boolean;         // ignore all sequences, show everything in layout

@@ -85,7 +85,10 @@ export default function EventPage() {
     <div>
       {/* ── Cover hero ─────────────────────────────────────────── */}
       {coverSrc && (
-        <section className="relative flex h-[40vh] min-h-[260px] items-end overflow-hidden sm:h-[50vh] sm:min-h-[320px]">
+        <section
+          // Tall enough for nearly all of a 3:2 photo, but the title below stays on the first screen
+          className={`relative overflow-hidden md:aspect-auto md:h-[min(66vw,74svh)] md:min-h-[340px] ${coverIsPortrait ? "aspect-[4/5]" : "aspect-[3/2]"}`}
+        >
           <ResponsiveImg
             src={coverSrc}
             alt={event.title}
@@ -102,10 +105,9 @@ export default function EventPage() {
                 ? "object-[50%_35%] md:scale-110 md:opacity-40 md:blur-2xl"
                 : "object-[50%_30%]"
             }`}
-            // On a portrait phone the 40vh-tall banner is narrower than a landscape
-            // photo, which fills the height and is drawn 60vh wide. Behind a
-            // portrait cover it's only a blur, for which a small copy will do.
-            sizes={coverIsPortrait ? "(min-width: 768px) 20vw, 100vw" : "(max-aspect-ratio: 3/5) 60vh, 100vw"}
+            style={event.coverFocus && !coverIsPortrait ? { objectPosition: event.coverFocus } : undefined}
+            // Behind a portrait cover it's only a blur, for which a small copy will do.
+            sizes={coverIsPortrait ? "(min-width: 768px) 20vw, 100vw" : "100vw"}
           />
           {coverIsPortrait && (
             <div className="pointer-events-none absolute inset-0 hidden px-10 md:block" aria-hidden="true">
@@ -117,29 +119,31 @@ export default function EventPage() {
                   height={coverPhoto?.height}
                   loading="lazy"
                   decoding="async"
-                  className="ml-auto h-full w-auto object-contain"
-                  sizes="(min-width: 768px) 35vh, 0px"
+                  className="mx-auto h-full w-auto object-contain"
+                  sizes="(min-width: 768px) 50vh, 0px"
                 />
               </div>
             </div>
           )}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-sumi via-sumi/40 to-transparent" />
-          <div className="relative z-10 w-full px-4 pb-4 sm:px-6 sm:pb-8 md:px-10">
-            <div className="mx-auto max-w-[1400px]">
-              <Link to="/" state={{ scrollTo: "events" }} className="btn-line mb-3 bg-sumi/70 pl-3 sm:mb-4">
-                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-                </svg>
-                All events
-              </Link>
-              {event.group && <p className="mb-1 text-[15px] font-medium text-sakura">{event.group}</p>}
-              <h1 className="fluid-display-lg font-display font-bold text-ink">
-                {event.title}
-              </h1>
-            </div>
-          </div>
+          {/* Dark only at the edges: behind the menu, and where the photo meets the page */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-sumi/70 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[18%] bg-gradient-to-t from-sumi to-transparent" />
         </section>
       )}
+
+      {/* ── Title: under the photo, so it never covers a face ──── */}
+      <header className={`relative z-10 px-4 sm:px-6 md:px-10 ${coverSrc ? "pt-3 sm:pt-4" : "pt-24"}`}>
+        <div className="mx-auto max-w-[1400px]">
+          <Link to="/" state={{ scrollTo: "events" }} className="btn-line mb-3 pl-3 sm:mb-4">
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75} aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            All events
+          </Link>
+          {event.group && <p className="mb-1 text-[15px] font-medium text-sakura">{event.group}</p>}
+          <h1 className="fluid-display-lg font-display font-bold text-ink">{event.title}</h1>
+        </div>
+      </header>
 
       {/* ── What, where and when ───────────────────────────────── */}
       <section data-edge={volume?.themeGloss ? volume.theme : ""} className="px-4 pb-8 pt-4 sm:px-6 sm:pb-12 sm:pt-10 md:px-10">
@@ -167,7 +171,6 @@ export default function EventPage() {
                     <p className="text-[13px] leading-5 text-muted">{volumeCaption}</p>
                   </div>
                 )}
-                {!coverSrc && <h1 className="fluid-display-lg mb-4 font-display font-bold text-ink">{event.title}</h1>}
                 <p className="max-w-[62ch] text-[15px] leading-7 text-ink/85 sm:text-base">{event.description}</p>
               </div>
               <FactsPanel event={event} />
