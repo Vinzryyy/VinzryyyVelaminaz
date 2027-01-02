@@ -504,6 +504,92 @@ html, body, #root {
   animation: lightbox-in 0.2s ease-out both;
 }
 
+/* Blurred while tiny, then scaled up: far cheaper than blurring a full screen */
+.lightbox-glow {
+  filter: blur(14px) saturate(1.3);
+  transform: scale(6.5);
+  animation: lightbox-glow-in 0.6s ease-out both;
+}
+@keyframes lightbox-glow-in {
+  from { opacity: 0; }
+}
+
+/* ── The photo book (Lightbox.tsx, BookPages.tsx) ─────────────── */
+
+.pbook-open { box-shadow: 0 24px 60px rgb(0 0 0 / 0.55); }
+.pbook-paper {
+  background: linear-gradient(100deg, #f4ecdb, var(--color-washi));
+  color: var(--color-sumi);
+}
+.pbook-cloth {
+  background:
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.1) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 3px),
+    linear-gradient(100deg, rgb(0 0 0 / 0.5), transparent 9%) ,
+    #6e211a;
+}
+/* Both pages dip towards the spine. Deep on paper; barely there on a photo that
+   runs across it, because a face is often right in the middle. */
+.pbook-fold {
+  background: linear-gradient(90deg,
+    transparent 43%, rgb(20 12 6 / 0.08) 47%, rgb(20 12 6 / 0.3) 49.9%, rgb(20 12 6 / 0.3) 50%,
+    rgb(20 12 6 / 0.08) 51.5%, transparent 56%);
+}
+.pbook-fold-photo {
+  background: linear-gradient(90deg, transparent 47%, rgb(20 12 6 / 0.13) 49.95%, rgb(255 248 235 / 0.05) 50.05%, transparent 52%);
+}
+.pbook-fold-single { background: linear-gradient(90deg, rgb(20 12 6 / 0.32), rgb(20 12 6 / 0.06) 4%, transparent 9%); }
+/* The stack of pages seen from the side */
+.pbook-edge {
+  position: absolute;
+  inset-block: 3px;
+  background: repeating-linear-gradient(90deg, #d9cdb4 0 1px, #b3a68b 1px 2px);
+  transition: width 0.4s ease;
+}
+.pbook-leaf { position: absolute; top: 0; perspective: 2400px; perspective-origin: 0 45%; }
+.pbook-strip {
+  position: absolute;
+  top: 0;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+}
+.pbook-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  /* Smooth strip edges, so no light shows between them */
+  outline: 1px solid transparent;
+}
+.pbook-face-back { transform: rotateY(180deg); }
+.pbook-face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(255 250 240 / var(--gleam-near, 0)), rgb(255 250 240 / var(--gleam-far, 0))),
+    linear-gradient(90deg, rgb(20 12 6 / var(--near, 0)), rgb(20 12 6 / var(--far, 0)));
+}
+/* Seen from behind, the strip's near side is on the right */
+.pbook-face-back::after { transform: scaleX(-1); }
+.pbook-tilt { transition: transform 0.25s ease-out; }
+.pbook-grip {
+  position: absolute;
+  inset-block: 0;
+  z-index: 6;
+  width: 9%;
+  cursor: grab;
+}
+.pbook-grip:active { cursor: grabbing; }
+@media (hover: none) { .pbook-grip { display: none; } }
+/* The shadow a turning page throws on the pages under it */
+.pbook-cast {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(20 12 6 / 0.9), rgb(20 12 6 / 0.35));
+  opacity: calc(var(--cast, 0) * 0.7);
+}
+
 @keyframes lightbox-in {
   from { opacity: 0; transform: scale(0.985); }
   to   { opacity: 1; transform: none; }
@@ -575,6 +661,7 @@ button:active, a:active, [role="button"]:active {
   .page-enter,
   .page-exit,
   .lightbox-enter,
+  .lightbox-glow,
   .hero-bg,
   .hero-name-line,
   .hero-tagline,
