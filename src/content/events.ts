@@ -245,7 +245,8 @@ export const events: Event[] = [
         "height": 1280
       }
     ],
-    "cover": "/gallery/klp48-tasek-central-hello-2027/01.webp"
+    "cover": "/gallery/klp48-tasek-central-hello-2027/02.webp",
+    "coverFocus": "50% 85%"
   },
   {
     "slug": "jkt48-sctv-awards-2026",
